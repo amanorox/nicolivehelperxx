@@ -28,17 +28,11 @@ var NicoLiveHelper = {
 
     connecttime: 0,     ///< 生放送への接続時刻
     nico_user_id: '',   ///< ニコニコ動画のユーザーID
-    is_premium: 0,      ///< プレミアム会員かどうか
 
     live_begintime: 0,  ///< 放送開始時刻(UNIX時間)
     live_endtime: 0,    ///< 放送終了時刻(UNIX時間)
     /** @type {VideoInformation} */
     currentVideo: null, ///< 現在再生中の動画
-
-    // コメント送信に必要な要素
-    ticket: '',
-    threadId: '',
-    postkey: '',
 
     chatbot_config: [],
 
@@ -68,14 +62,6 @@ var NicoLiveHelper = {
         }catch( e ){
             return true;
         }
-    },
-
-    /**
-     * BSPを持っていたら真を返す
-     * @returns {boolean}
-     */
-    hasBSP: function(){
-        return false;
     },
 
     /**
@@ -245,25 +231,6 @@ var NicoLiveHelper = {
     },
 
 
-    pingCommentServer: function(){
-        let ping = [
-            {"ping": {"content": "rs:0"}}, {"ping": {"content": "ps:0"}},
-            {"ping": {"content": "pf:0"}}, {"ping": {"content": "rf:0"}}];
-        this._comment_svr.send( JSON.stringify( ping ) );
-    },
-
-    /**
-     * 再生中動画のボリューム変更をする.
-     * スライダーを動かすたびにリクエストするとエラーになるので
-     * 2秒の猶予を持って実行する。
-     */
-    changeVolume: function(){
-        if( this.currentVideo ){
-            clearTimeout( this._change_volume_timer );
-            // TODO やり方が変わったがXHRやWebsocketの通信ではないので調べられず方法不明
-        }
-    },
-
     /**
      * 動画情報をコメント
      * @param vinfo{VideoInformation}
@@ -376,9 +343,6 @@ var NicoLiveHelper = {
     playVideo: async function( vinfo, is_change_volume ){
         // 現在再生中の動画を取得
         let current = await HttpFetch( 'GET', `${this.endpointUrl}/v1/tools/live/contents/${this.getLiveId()}/quotation` );
-
-        // 次動画の再生したあとに音量変更が走ると困るのでタイマーを取り消す
-        clearTimeout( this._change_volume_timer );
 
         if( !this.isConnected() || !this.isCaster() ){
             throw null;
@@ -603,16 +567,8 @@ var NicoLiveHelper = {
     replaceMacros: function( str, info ){
         let replacefunc = function( s, p ){
             let tmp = s;
-            let expression;
-            if( expression = p.match( /^=(.*)/ ) ){
-                try{
-                    // TODO 式マクロを実装するかどうか
-                    tmp = null; //eval( expression[1] );
-                    if( tmp == undefined || tmp == null ) tmp = "";
-                }catch( x ){
-                    tmp = "";
-                }
-                return tmp;
+            if( p.match( /^=/ ) ){
+                return "";
             }
             switch( p ){
             default:
@@ -992,15 +948,6 @@ var NicoLiveHelper = {
     },
 
     /**
-     * 主コメを処理する.
-     * @param chat{Comment}
-     */
-    processCasterComment: function( chat ){
-        let text = chat.text_notag;
-    },
-
-
-    /**
      * 視聴者コメントを処理する.
      */
     processListenersComment: function( chat ){
@@ -1023,14 +970,6 @@ var NicoLiveHelper = {
                 NicoLiveRequest.sendReply( 'request-not-allow',
                     {video_id: video_id, comment_no: chat.comment_no} );
             }
-        }
-        if( text.match( /(\d{10})/ ) ){
-            // TODO 現状、新配信ではチャンネル動画は再生できない
-            let video_id = RegExp.$1;
-            if( video_id == "8888888888" ) return;
-            let is_self_request = !!text.match( /[^他](貼|張)|自|関/ );
-            let code = "";
-            // NicoLiveRequest.addRequest( video_id, chat.comment_no, chat.user_id, is_self_request, code );
         }
     },
 
@@ -1079,7 +1018,7 @@ var NicoLiveHelper = {
                 this.setAutoplayIndicator( false );
 
                 if( this.isCaster() && Config['auto-create-next'] ){
-                    let tab = browser.tabs.create( {
+                    browser.tabs.create( {
                         'active': true,
                         'url': `https://live2.nicovideo.jp/create?reuse_id=${this.getLiveId()}`
                     } );
@@ -1102,7 +1041,6 @@ var NicoLiveHelper = {
             this.processChatbot( chat );
 
             if( this.isCaster() ) return;
-            this.processCasterComment( chat );
 
             // コメント読み上げ
             if( Config['do-speech'] && Config['do-speech-caster-comment'] ){
@@ -1141,54 +1079,6 @@ var NicoLiveHelper = {
             break;
         }
     },
-
-    /**
-     * コメントサーバーからコメントデータを受け取ったときの処理.
-     * @param data
-     */
-    onCommentReceived: function( data ){
-        console.log( data );    // TODO コメント受信したときのログ表示
-        if( data.thread ){
-            // data.thread.ticket;
-            // data.thread.last_res;
-            // data.thread.resultcode;
-            this.ticket = data.thread.ticket;
-            console.log( `ticket:${this.ticket}` );
-        }
-
-        if( data.chat ){
-            let chat = data.chat;
-            // 念のために従来のように値がなかった時のため
-            chat.mail = chat.mail || "";
-            chat.name = chat.name || "";
-            chat.locale = chat.locale || "";
-            chat.score = chat.score || 0;   // スコアは負の数
-            chat.date = chat.date || 0;     // UNIX時間
-            chat.premium = chat.premium || 0;
-            chat.user_id = chat.user_id || "0";
-            chat.anonymity = chat.anonymity || 0;
-            chat.no = chat.no || 0;
-            chat.comment_no = chat.no;
-            chat.text = chat.content;
-
-            chat.yourpost = chat.yourpost || 0; // 自分のコメントかどうかの1 or 0
-            if( chat.user_id == this.nico_user_id ){
-                // yourpostは過去ログには適用されないので自身で判断
-                // ただし184だと識別できないのでユーザーIDが一致するときだけ。
-                chat.yourpost = 1;
-            }
-
-            if( chat.premium == 3 || chat.premium == 2 ){
-                // 主コメ
-                chat.text_notag = chat.text.replace( /<.*?>/g, "" );
-            }else{
-                chat.text_notag = chat.text;
-            }
-
-            this.processComment( chat );
-        }
-    },
-
 
     // forward方向メッセージ受信して表示
     pull_messages: async function( uri ){
@@ -1309,7 +1199,6 @@ var NicoLiveHelper = {
         case 'messageServer':
             // data.data.messageServer.uri;
             // data.data.messageServer.type;
-            // data.data.threadId;
             this.connecttime = GetCurrentTime();
             this.connectCommentServer( body );
             (async () => {
@@ -1385,26 +1274,6 @@ var NicoLiveHelper = {
         } );
     },
 
-    startLive: async function(){
-        let uri = `https://live2.nicovideo.jp/unama/api/v3/programs/${this.getLiveId()}/segment?state=on_air`;
-        let res = await HttpFetch( 'PUT', uri, {
-            headers: {'X-Public-Api-Token': this.liveProp.site.relive.csrfToken}
-        } );
-        let text = await res.text();
-        let error = JSON.parse( text );
-        if( !res.ok ){
-            console.log( `${res.status} ${text}` );
-            this.showAlert( `放送開始エラー: ${error.meta.errorCode}` );
-        }else{
-            if( error.meta.status == 200 ){
-                this.showAlert( '放送を開始しました' );
-            }else{
-                this.showAlert( `放送開始エラー: ${error.meta.errorCode}` );
-            }
-        }
-    },
-
-
     /**
      * 動画情報のXMLをJavascriptオブジェクトにする.
      *
@@ -1426,7 +1295,6 @@ var NicoLiveHelper = {
         root = xml.getElementsByTagName( 'thumb' )[0];
         if( !root ) throw "no thumb tag";
 
-        let tags = ["jp", "tw", "us"];
         let tagscnt = 0;
         for( let i = 0, elem; elem = root.childNodes[i]; i++ ){
             switch( elem.tagName ){
@@ -1760,29 +1628,6 @@ var NicoLiveHelper = {
     },
 
     /**
-     * リストに含まれている動画の合計時間を返す.
-     * @param list
-     * @returns {{min: (Number|*), sec: (number|*)}}
-     */
-    calcTotalVideoTime: function( list ){
-        let t = 0;
-        let s;
-
-        for( let i = 0, item; item = list[i]; i++ ){
-            s = item.length_ms;
-            t += s;
-        }
-        t /= 1000;
-        let min, sec;
-        min = parseInt( t / 60 );
-        sec = t % 60;
-        if( sec < 10 ){
-            sec = '0' + sec;
-        }
-        return {"min": min, "sec": sec};
-    },
-
-    /**
      * 動画サムネイルを表示する.
      * @param event DOMイベント
      * @param video_id 動画ID
@@ -1942,7 +1787,7 @@ var NicoLiveHelper = {
 
         // 次枠を作成
         document.querySelector( '#create-next-live' ).addEventListener( 'click', async ( ev ) => {
-            let tab = browser.tabs.create( {
+            browser.tabs.create( {
                 'active': true,
                 'url': `https://live2.nicovideo.jp/create?reuse_id=${this.getLiveId()}`
             } );
@@ -2004,7 +1849,6 @@ var NicoLiveHelper = {
             },
             slide: function( event, ui ){
                 handle.text( ui.value * 10 );
-                NicoLiveHelper.changeVolume();
             }
         } );
 
@@ -2017,7 +1861,6 @@ var NicoLiveHelper = {
             value: 0,
             slide: function( event, ui ){
                 document.querySelector( '#microphone-volume-setting' ).setAttribute( 'title', `マイク音量:${ui.value}` );
-                NicoLiveHelper.changeVolume();
             }
         } );
 
@@ -2118,16 +1961,6 @@ var NicoLiveHelper = {
         }
     },
 
-    test: async function(){
-        let obj = {
-            code: '12345',
-            title: 'title-name'
-        };
-        browser.storage.local.set( {
-            'jwid': obj
-        } );
-    },
-
     /**
      * 初期化
      */
@@ -2174,7 +2007,6 @@ var NicoLiveHelper = {
             this.live_begintime = this.liveProp.program.beginTime;
             this.live_endtime = this.liveProp.program.endTime;
             this.nico_user_id = this.liveProp.user.id;
-            this.is_premium = this.liveProp.user.accountType == "premium" ? 1 : 0;
         }
 
         this.initUI();
@@ -2248,7 +2080,6 @@ var NicoLiveHelper = {
             }
         }, 1000 );
 
-        this.test();
     }
 };
 
