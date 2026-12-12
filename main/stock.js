@@ -1,5 +1,5 @@
 /*
- Copyright (c) 2017-2018 amano <amano@miku39.jp>
+ Copyright (c) 2017-2026 amano <amano@miku39.jp>
 
  Permission is hereby granted, free of charge, to any person obtaining a copy
  of this software and associated documentation files (the "Software"), to deal
@@ -100,11 +100,7 @@ var NicoLiveStock = {
      * ストックの個数と総時間表示を更新する.
      */
     updateBadgeAndTime: function(){
-        let n = 0;
-        this.stock.forEach( function( item ){
-            if( !item.is_played && !item.no_live_play ) n++;
-        } );
-        $( '#number-of-stocks' ).text( n );
+        $( '#number-of-stocks' ).text( VideoListHelper.countPlayable( this.stock ) );
 
         let t = this.getStockTime();
         $( '#total-stock-time' ).text( t.min + '分' + t.sec + '秒' );
@@ -305,25 +301,7 @@ var NicoLiveStock = {
 
     loadStocks: async function(){
         try{
-            let table = $( '#stock-table-body' );
-            table.empty();
-
-            let set_no = $( '#sel-stock-set' ).val() * 1;
-            let key = `stock${set_no || ''}`;
-            let result = await browser.storage.local.get( key );
-            console.log( result );
-            this.stock = [];
-
-            if( !result[key] ){
-                this.updateBadgeAndTime();
-                return;
-            }
-
-            for( let vinfo of result[key] ){
-                this.stock.push( vinfo );
-                let elem = NicoLiveHelper.createVideoInfoElement( vinfo );
-                table.append( elem );
-            }
+            this.stock = await VideoListHelper.loadList( '#stock-table-body', '#sel-stock-set', 'stock' );
             this.updateBadgeAndTime();
         }catch( e ){
             console.log( 'loading stock have failed.' );
@@ -336,24 +314,14 @@ var NicoLiveStock = {
      * @returns {Promise<void>}
      */
     saveStocks: async function(){
-        try{
-            let set_no = $( '#sel-stock-set' ).val() * 1;
-            let key = `stock${set_no || ''}`;
-            let obj = {};
-            obj[key] = this.stock;
-            await browser.storage.local.set( obj );
-            console.log( 'stock saved.' );
-        }catch( e ){
-        }
+        await VideoListHelper.saveList( '#sel-stock-set', 'stock', this.stock, 'stock' );
     },
 
     /**
      * リクエストをシャッフルする.
      */
     shuffleStocks: function(){
-        ShuffleArray( this.stock );
-        this.redrawStocks();
-        this.saveStocks();
+        VideoListHelper.shuffle( this.stock, () => this.redrawStocks(), () => this.saveStocks() );
     },
 
     /**
@@ -372,12 +340,7 @@ var NicoLiveStock = {
      * リクエスト一覧表示を再作成する.
      */
     redrawStocks: function(){
-        $( '#stock-table-body' ).empty();
-        for( let vinfo of this.stock ){
-            let elem = NicoLiveHelper.createVideoInfoElement( vinfo );
-            $( '#stock-table-body' ).append( elem );
-        }
-        this.updateBadgeAndTime();
+        VideoListHelper.redraw( this.stock, '#stock-table-body', () => this.updateBadgeAndTime() );
     },
 
     sortStock: function( target, order ){
@@ -417,76 +380,28 @@ var NicoLiveStock = {
     },
 
     moveUp: function( tr, index ){
-        if( index <= 0 ) return;
-        SwapArrayElements( this.stock, index, index - 1 );
-
-        let parent = tr.parentNode;
-        let prev = tr.previousElementSibling;
-        parent.insertBefore( tr, prev );
-
-        this.updateBadgeAndTime();
-        this.saveStocks();
+        VideoListHelper.moveUp( this.stock, tr, index, () => this.updateBadgeAndTime(), () => this.saveStocks() );
     },
 
     moveDown: function( tr, index ){
-        if( index >= this.stock.length - 1 ) return;
-        SwapArrayElements( this.stock, index, index + 1 );
-
-        let parent = tr.parentNode;
-        if( index === this.stock.length - 2 ){
-            parent.appendChild( tr );
-        }else{
-            let next = tr.nextElementSibling.nextElementSibling;
-            parent.insertBefore( tr, next );
-        }
-
-        this.updateBadgeAndTime();
-        this.saveStocks();
+        VideoListHelper.moveDown( this.stock, tr, index, () => this.updateBadgeAndTime(), () => this.saveStocks() );
     },
 
     moveTop: function( tr, index ){
-        let q = this.stock;
-        let t;
-        t = q.splice( index, 1 );
-        if( t ){
-            q.unshift( t[0] );
-        }
-
-        let parent = tr.parentNode;
-        parent.insertBefore( tr, parent.firstChild );
-
-        this.updateBadgeAndTime();
-        this.saveStocks();
+        VideoListHelper.moveTop( this.stock, tr, index, () => this.updateBadgeAndTime(), () => this.saveStocks() );
     },
 
     moveBottom: function( tr, index ){
-        let q = this.stock;
-        let t;
-        t = q.splice( index, 1 );
-        if( t ){
-            q.push( t[0] );
-        }
-
-        let parent = tr.parentNode;
-        parent.appendChild( tr );
-
-        this.updateBadgeAndTime();
-        this.saveStocks();
+        VideoListHelper.moveBottom( this.stock, tr, index, () => this.updateBadgeAndTime(), () => this.saveStocks() );
     },
 
     removeStock: function( tr, index ){
-        let removeditem = this.stock.splice( index, 1 );
-        RemoveElement( tr );
-        this.updateBadgeAndTime();
-        this.saveStocks();
-        return removeditem[0];
+        return VideoListHelper.removeItem( this.stock, tr, index, () => this.updateBadgeAndTime(), () => this.saveStocks() );
     },
 
     removeAllStocks: function(){
         this.stock = [];
-        $( '#stock-table-body' ).empty();
-        this.updateBadgeAndTime();
-        this.saveStocks();
+        VideoListHelper.clearAll( '#stock-table-body', () => this.updateBadgeAndTime(), () => this.saveStocks() );
     },
 
     /**
@@ -517,7 +432,7 @@ var NicoLiveStock = {
             return true;
         }catch( e ){
             // TODO エラーコードで区別できないので仕方なくテキスト内容で判断する
-            if( e.meta.errorMessage.match( /引用再生できない動画/ ) ){
+            if( VideoListHelper.isNoLivePlayError( e ) ){
                 video.no_live_play = 1;
                 this.redrawStocks();
                 this.saveStocks();
@@ -527,47 +442,11 @@ var NicoLiveStock = {
     },
 
     getStockTime: function(){
-        let length = 0;
-        this.stock.forEach( ( item ) => {
-            if( !item.no_live_play && !item.is_played ){
-                length += item.length_ms;
-            }
-        } );
-        length = parseInt( length / 1000 );
-        return {min: parseInt( length / 60 ), sec: length % 60};
+        return VideoListHelper.getPlayableTime( this.stock );
     },
 
     onButtonClicked: function( ev ){
-        let action = ev.target.getAttribute( 'function' );
-        let tr = FindParentElement( ev.target, 'tr' );
-        let index = tr.sectionRowIndex;
-
-        switch( action ){
-        case 'play':
-            this.playVideo( index );
-            break;
-
-        case 'move_up':
-            this.moveUp( tr, index );
-            break;
-        case 'move_down':
-            this.moveDown( tr, index );
-            break;
-
-        case 'move_top':
-            this.moveTop( tr, index );
-            break;
-        case 'move_bottom':
-            this.moveBottom( tr, index );
-            break;
-
-        case 'remove':
-            this.removeStock( tr, index );
-            break;
-
-        default:
-            break;
-        }
+        VideoListHelper.handleButtonClick( this, ev, 'removeStock' );
     },
 
     /**
@@ -636,11 +515,7 @@ var NicoLiveStock = {
             break;
 
         case 'copy_all':
-            let str = "";
-            for( let i = 0, item; item = this.stock[i]; i++ ){
-                str += item.video_id + " ";
-            }
-            CopyToClipboard( str );
+            VideoListHelper.copyAllIds( this.stock );
             break;
 
         case 'to_request':
@@ -662,18 +537,7 @@ var NicoLiveStock = {
 
         default:
             // マイリスト追加
-            // console.log( key );
-            // console.log( options.$trigger );
-            // console.log( options );
-            let mylist_id = key.match( /^\d+_(.*)/ )[1];
-            let video_id = this.stock[n].video_id;
-            // coxxx lvxxx xxx から登録
-            let additional_msg = `${NicoLiveHelper.getCommunityId()} ${NicoLiveHelper.getLiveId()} ${NicoLiveHelper.getLiveTitle()} から登録`;
-            if( options.metaKey || options.ctrlKey ){
-                additional_msg = window.prompt( 'マイリストコメントを入力してください', additional_msg );
-                additional_msg = additional_msg || '';
-            }
-            NicoLiveMylist.addMylist( mylist_id, video_id, additional_msg );
+            VideoListHelper.addVideoToMylist( this.stock[n].video_id, key, options );
             break;
         }
         // console.log( options.$trigger );
@@ -811,35 +675,11 @@ var NicoLiveStock = {
                         "profile": {name: "投稿者プロフィール"},
                     }
                 };
-                try{
-                    menuobj.items.add_mylist.items['0_default'] = {name: 'あとで見る'};
-                    for( let i = 0, item; item = NicoLiveMylist.mylists.mylistgroup[i]; i++ ){
-                        let k = `${i + 1}_${item.id}`;
-                        let v = item.name;
-                        menuobj.items.add_mylist.items[k] = {name: v};
-                    }
-                }catch( x ){
-                }
+                menuobj.items.add_mylist.items = VideoListHelper.buildMylistMenuItems();
                 return menuobj;
             },
         } );
-        $.contextMenu( {
-            selector: '#stock-table-body .nico-video-row .btn-remove',
-            build: function( $triggerElement, e ){
-                let menuobj = {
-                    zIndex: 10,
-                    callback: function( key, options ){
-                        let elem = FindParentElement( options.$trigger[0], 'tr' );
-                        let n = elem.sectionRowIndex;
-                        DB.delete( NicoLiveStock.stock[n].video_id );
-                    },
-                    items: {
-                        "del_db": {name: "動画DBから削除"}
-                    }
-                };
-                return menuobj;
-            }
-        } );
+        VideoListHelper.bindDbDeleteMenu( '#stock-table-body .nico-video-row .btn-remove', () => NicoLiveStock.stock );
     },
 
     init: async function(){

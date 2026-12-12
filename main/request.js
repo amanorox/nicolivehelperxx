@@ -1,5 +1,5 @@
 /*
- Copyright (c) 2017-2018 amano <amano@miku39.jp>
+ Copyright (c) 2017-2026 amano <amano@miku39.jp>
 
  Permission is hereby granted, free of charge, to any person obtaining a copy
  of this software and associated documentation files (the "Software"), to deal
@@ -197,11 +197,7 @@ var NicoLiveRequest = {
      * リクエストの個数と総時間表示を更新する.
      */
     updateBadgeAndTime: function(){
-        let n = 0;
-        this.request.forEach( function( item ){
-            if( !item.is_played && !item.no_live_play ) n++;
-        } );
-        $( '#number-of-requests' ).text( n );
+        $( '#number-of-requests' ).text( VideoListHelper.countPlayable( this.request ) );
 
         let t = this.getRequestTime();
         $( '#total-request-time' ).text( t.min + '分' + t.sec + '秒' );
@@ -305,26 +301,7 @@ var NicoLiveRequest = {
     loadRequests: async function(){
         if( !NicoLiveHelper.isCaster() ) return;
         try{
-            let table = $( '#request-table-body' );
-            table.empty();
-
-            let set_no = $( '#sel-request-set' ).val() * 1;
-            let key = `request${set_no || ''}`;
-
-            let result = await browser.storage.local.get( key );
-            console.log( result );
-            this.request = [];
-
-            if( !result[key] ){
-                this.updateBadgeAndTime();
-                return;
-            }
-
-            for( let vinfo of result[key] ){
-                this.request.push( vinfo );
-                let elem = NicoLiveHelper.createVideoInfoElement( vinfo );
-                table.append( elem );
-            }
+            this.request = await VideoListHelper.loadList( '#request-table-body', '#sel-request-set', 'request' );
             this.updateBadgeAndTime();
         }catch( e ){
             console.log( 'loading request have failed.' );
@@ -338,25 +315,14 @@ var NicoLiveRequest = {
      */
     saveRequests: async function(){
         if( !NicoLiveHelper.isCaster() ) return;
-
-        try{
-            let set_no = $( '#sel-request-set' ).val() * 1;
-            let key = `request${set_no || ''}`;
-            let obj = {};
-            obj[key] = this.request;
-            await browser.storage.local.set( obj );
-            console.log( 'request saved.' );
-        }catch( e ){
-        }
+        await VideoListHelper.saveList( '#sel-request-set', 'request', this.request, 'request' );
     },
 
     /**
      * リクエストをシャッフルする.
      */
     shuffleRequests: function(){
-        ShuffleArray( this.request );
-        this.redrawRequests();
-        this.saveRequests();
+        VideoListHelper.shuffle( this.request, () => this.redrawRequests(), () => this.saveRequests() );
     },
 
     // コメ番順にソート.
@@ -407,86 +373,33 @@ var NicoLiveRequest = {
      * リクエスト一覧表示を再作成する.
      */
     redrawRequests: function(){
-        $( '#request-table-body' ).empty();
-        for( let vinfo of this.request ){
-            let elem = NicoLiveHelper.createVideoInfoElement( vinfo );
-            $( '#request-table-body' ).append( elem );
-        }
-        this.updateBadgeAndTime();
+        VideoListHelper.redraw( this.request, '#request-table-body', () => this.updateBadgeAndTime() );
     },
 
 
     moveUp: function( tr, index ){
-        if( index <= 0 ) return;
-        SwapArrayElements( this.request, index, index - 1 );
-
-        let parent = tr.parentNode;
-        let prev = tr.previousElementSibling;
-        parent.insertBefore( tr, prev );
-
-        this.updateBadgeAndTime();
-        this.saveRequests();
+        VideoListHelper.moveUp( this.request, tr, index, () => this.updateBadgeAndTime(), () => this.saveRequests() );
     },
 
     moveDown: function( tr, index ){
-        if( index >= this.request.length - 1 ) return;
-        SwapArrayElements( this.request, index, index + 1 );
-
-        let parent = tr.parentNode;
-        if( index === this.request.length - 2 ){
-            parent.appendChild( tr );
-        }else{
-            let next = tr.nextElementSibling.nextElementSibling;
-            parent.insertBefore( tr, next );
-        }
-
-        this.updateBadgeAndTime();
-        this.saveRequests();
+        VideoListHelper.moveDown( this.request, tr, index, () => this.updateBadgeAndTime(), () => this.saveRequests() );
     },
 
     moveTop: function( tr, index ){
-        let q = this.request;
-        let t;
-        t = q.splice( index, 1 );
-        if( t ){
-            q.unshift( t[0] );
-        }
-
-        let parent = tr.parentNode;
-        parent.insertBefore( tr, parent.firstChild );
-
-        this.updateBadgeAndTime();
-        this.saveRequests();
+        VideoListHelper.moveTop( this.request, tr, index, () => this.updateBadgeAndTime(), () => this.saveRequests() );
     },
 
     moveBottom: function( tr, index ){
-        let q = this.request;
-        let t;
-        t = q.splice( index, 1 );
-        if( t ){
-            q.push( t[0] );
-        }
-
-        let parent = tr.parentNode;
-        parent.appendChild( tr );
-
-        this.updateBadgeAndTime();
-        this.saveRequests();
+        VideoListHelper.moveBottom( this.request, tr, index, () => this.updateBadgeAndTime(), () => this.saveRequests() );
     },
 
     removeRequest: function( tr, index ){
-        let removeditem = this.request.splice( index, 1 );
-        RemoveElement( tr );
-        this.updateBadgeAndTime();
-        this.saveRequests();
-        return removeditem[0];
+        return VideoListHelper.removeItem( this.request, tr, index, () => this.updateBadgeAndTime(), () => this.saveRequests() );
     },
 
     removeAllRequests: function(){
         this.request = [];
-        $( '#request-table-body' ).empty();
-        this.updateBadgeAndTime();
-        this.saveRequests();
+        VideoListHelper.clearAll( '#request-table-body', () => this.updateBadgeAndTime(), () => this.saveRequests() );
     },
 
     /**
@@ -512,7 +425,7 @@ var NicoLiveRequest = {
                 let text = `${video.video_id}: ${e.meta.errorMessage}`;
                 NicoLiveHelper.postCasterComment( text, mail, name, isPerm );
                 // TODO エラーコードで区別できないので、仕方なくテキスト内容で判断する
-                if( e.meta.errorMessage.match( /引用再生できない動画/ ) ){
+                if( VideoListHelper.isNoLivePlayError( e ) ){
                     video.no_live_play = 1;
                     this.redrawRequests();
                     this.saveRequests();
@@ -523,47 +436,11 @@ var NicoLiveRequest = {
     },
 
     getRequestTime: function(){
-        let length = 0;
-        this.request.forEach( ( item ) => {
-            if( !item.no_live_play && !item.is_played ){
-                length += item.length_ms;
-            }
-        } );
-        length = parseInt( length / 1000 );
-        return {min: parseInt( length / 60 ), sec: length % 60};
+        return VideoListHelper.getPlayableTime( this.request );
     },
 
     onButtonClicked: function( ev ){
-        let action = ev.target.getAttribute( 'function' );
-        let tr = FindParentElement( ev.target, 'tr' );
-        let index = tr.sectionRowIndex;
-
-        switch( action ){
-        case 'play':
-            this.playVideo( index );
-            break;
-
-        case 'move_up':
-            this.moveUp( tr, index );
-            break;
-        case 'move_down':
-            this.moveDown( tr, index );
-            break;
-
-        case 'move_top':
-            this.moveTop( tr, index );
-            break;
-        case 'move_bottom':
-            this.moveBottom( tr, index );
-            break;
-
-        case 'remove':
-            this.removeRequest( tr, index );
-            break;
-
-        default:
-            break;
-        }
+        VideoListHelper.handleButtonClick( this, ev, 'removeRequest' );
     },
 
     /**
@@ -587,11 +464,7 @@ var NicoLiveRequest = {
             break;
 
         case 'copy_all':
-            let str = "";
-            for( let i = 0, item; item = this.request[i]; i++ ){
-                str += item.video_id + " ";
-            }
-            CopyToClipboard( str );
+            VideoListHelper.copyAllIds( this.request );
             break;
 
         case 'to_stock':
@@ -613,17 +486,7 @@ var NicoLiveRequest = {
 
         default:
             // マイリスト追加処理
-            // console.log( key );
-            // console.log( options.$trigger );
-            let mylist_id = key.match( /^\d+_(.*)/ )[1];
-            let video_id = this.request[n].video_id;
-            // coxxx lvxxx xxx から登録
-            let additional_msg = `${NicoLiveHelper.getCommunityId()} ${NicoLiveHelper.getLiveId()} ${NicoLiveHelper.getLiveTitle()} から登録`;
-            if( options.metaKey || options.ctrlKey ){
-                additional_msg = window.prompt( 'マイリストコメントを入力してください', additional_msg );
-                additional_msg = additional_msg || '';
-            }
-            NicoLiveMylist.addMylist( mylist_id, video_id, additional_msg );
+            VideoListHelper.addVideoToMylist( this.request[n].video_id, key, options );
             break;
         }
         // console.log( options.$trigger );
@@ -694,15 +557,7 @@ var NicoLiveRequest = {
                         "reflection": {name: 'リク主をリフレクション登録'}
                     }
                 };
-                try{
-                    menuobj.items.add_mylist.items['0_default'] = {name: 'あとで見る'};
-                    for( let i = 0, item; item = NicoLiveMylist.mylists.mylistgroup[i]; i++ ){
-                        let k = `${i + 1}_${item.id}`;
-                        let v = item.name;
-                        menuobj.items.add_mylist.items[k] = {name: v};
-                    }
-                }catch( x ){
-                }
+                menuobj.items.add_mylist.items = VideoListHelper.buildMylistMenuItems();
                 return menuobj;
             }
         } );
@@ -734,23 +589,7 @@ var NicoLiveRequest = {
             }
         } );
 
-        $.contextMenu( {
-            selector: '#request-table-body .nico-video-row .btn-remove',
-            build: function( $triggerElement, e ){
-                let menuobj = {
-                    zIndex: 10,
-                    callback: function( key, options ){
-                        let elem = FindParentElement( options.$trigger[0], 'tr' );
-                        let n = elem.sectionRowIndex;
-                        DB.delete( NicoLiveRequest.request[n].video_id );
-                    },
-                    items: {
-                        "del_db": {name: "動画DBから削除"}
-                    }
-                };
-                return menuobj;
-            }
-        } );
+        VideoListHelper.bindDbDeleteMenu( '#request-table-body .nico-video-row .btn-remove', () => NicoLiveRequest.request );
 
     },
 
