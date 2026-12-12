@@ -67,10 +67,6 @@ var Config = {
     'ng-video-list': '',
     'request-max-request': '>>{comment_no} リクエスト回数超過しています',
 
-    'tweet-on-play': false,
-    'tweet-text': '再生中:{title} http://nico.ms/{id} #{id} http://nico.ms/{live-id}',
-    'twitter-screen-name': 'なし',
-
     'do-speech': false,
     'do-speech-caster-comment': false,
     'webspeech-select-voice': 0,
