@@ -238,6 +238,7 @@ async function HttpFetch( method, uri, options ){
             method: method,
             headers: headers,
             body: options.body,
+            credentials: 'include',
             signal: controller.signal
         } );
     }finally{

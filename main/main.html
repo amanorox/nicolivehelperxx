@@ -43,6 +43,10 @@
 </head>
 <body class="h-screen overflow-hidden bg-slate-50 text-slate-900">
 
+<div id="host-permission-alert" class="alert alert-warning p-1 mb-1" style="display:none; font-size: 9pt;">
+  ニコニコ動画 (*.nicovideo.jp) へのアクセス権限が未許可です。正常に動作させるため権限を許可してください。
+  <button id="btn-grant-host-permission" type="button" class="btn btn-sm btn-warning py-0 px-2 ml-1">権限を許可する</button>
+</div>
 <!-- ヘッダー & 操作パネル & タブバー -->
 <header class="bg-white border-b border-slate-200/90 select-none">
   <!-- トップタイトルバー -->

@@ -29,24 +29,24 @@ console.log( 'load background script.' );
 
 // MV3 の Service Worker はアイドル時に破棄されるため、
 // windowList / liveProp はメモリ変数ではなく browser.storage.session（無ければ storage.local）に保持する。
-const sessionStorage = ( browser.storage.session ) ? browser.storage.session : browser.storage.local;
+const sessionStore = ( browser.storage.session ) ? browser.storage.session : browser.storage.local;
 
 async function getWindowList(){
-    let data = await sessionStorage.get( 'windowList' );
+    let data = await sessionStore.get( 'windowList' );
     return data.windowList || {};
 }
 
 async function setWindowList( windowList ){
-    await sessionStorage.set( {windowList: windowList} );
+    await sessionStore.set( {windowList: windowList} );
 }
 
 async function getLivePropAll(){
-    let data = await sessionStorage.get( 'liveProp' );
+    let data = await sessionStore.get( 'liveProp' );
     return data.liveProp || {};
 }
 
 async function setLivePropAll( liveProp ){
-    await sessionStorage.set( {liveProp: liveProp} );
+    await sessionStore.set( {liveProp: liveProp} );
 }
 
 
@@ -221,7 +221,7 @@ function handleMessage( request, sender, sendResponse ){
 browser.runtime.onMessage.addListener( handleMessage );
 
 browser.action.onClicked.addListener( ( tab ) => {
-    let request_id = tab.url.match( /nicovideo.jp\/watch\/((lv|co|ch)\d+)/ );
+    let request_id = ( tab && tab.url ) ? tab.url.match( /nicovideo.jp\/watch\/((lv|co|ch)\d+)/ ) : null;
     OpenNicoLiveHelperX2( request_id );
 } );
 
@@ -237,7 +237,7 @@ async function CopyVideoId( tab ){
 
 browser.contextMenus.onClicked.addListener( ( info, tab ) => {
     console.log( "Item " + info.menuItemId + " clicked " + "in tab " + tab.id );
-    let request_id = tab.url.match( /nicovideo.jp\/watch\/((lv|co|ch)\d+)/ );
+    let request_id = ( tab && tab.url ) ? tab.url.match( /nicovideo.jp\/watch\/((lv|co|ch)\d+)/ ) : null;
 
     switch( info.menuItemId ){
     case 'menu_open_nicolivehelper_x':

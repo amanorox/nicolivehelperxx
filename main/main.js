@@ -1964,6 +1964,35 @@ var NicoLiveHelper = {
     },
 
     /**
+     * Firefox MV3 のオプトイン host_permissions が許可されているか確認し、未許可なら許可ボタンを表示する.
+     */
+    checkHostPermissions: async function(){
+        if( !browser.permissions ) return;
+        const required = {origins: ['*://*.nicovideo.jp/*']};
+        try{
+            let granted = await browser.permissions.contains( required );
+            if( !granted ){
+                $( '#host-permission-alert' ).show();
+                if( typeof WindowManage !== 'undefined' ){
+                    WindowManage.onResize();
+                }
+                $( '#btn-grant-host-permission' ).off( 'click' ).on( 'click', async () => {
+                    let ok = await browser.permissions.request( required );
+                    if( ok ){
+                        $( '#host-permission-alert' ).hide();
+                        if( typeof WindowManage !== 'undefined' ){
+                            WindowManage.onResize();
+                        }
+                        this.showAlert( 'アクセス権限を許可しました。放送ページを開いている場合は再読み込みしてください。' );
+                    }
+                } );
+            }
+        }catch( e ){
+            console.log( e );
+        }
+    },
+
+    /**
      * 初期化
      */
     init: async function(){
@@ -1971,6 +2000,8 @@ var NicoLiveHelper = {
         console.log( `New NicoLive Helper ${extension_info.version}` );
         this.version = extension_info.version;
         console.log( 'initialize nicolivehelper.' );
+
+        await this.checkHostPermissions();
 
         /* 設定のロード */
         let result = await browser.storage.local.get( 'config' );
@@ -2006,9 +2037,11 @@ var NicoLiveHelper = {
                 request_id: lvid
             } );
             console.log( this.liveProp );
-            this.live_begintime = this.liveProp.program.beginTime;
-            this.live_endtime = this.liveProp.program.endTime;
-            this.nico_user_id = this.liveProp.user.id;
+            if( this.liveProp ){
+                this.live_begintime = this.liveProp.program.beginTime;
+                this.live_endtime = this.liveProp.program.endTime;
+                this.nico_user_id = this.liveProp.user.id;
+            }
         }
 
         this.initUI();
@@ -2022,11 +2055,9 @@ var NicoLiveHelper = {
         NicoLiveHistory.init();
         UserManage.init();
 
-        if( lvid ){
+        if( lvid && this.liveProp ){
             // 放送IDが渡されたら放送に接続する
-            if( this.liveProp ){
-                this.connectServer();
-            }
+            this.connectServer();
 
             if( this.liveProp.program.providerType === 'official' ){
                 document.querySelector( '#community-id' ).textContent = 'OFFICIAL';
@@ -2044,34 +2075,36 @@ var NicoLiveHelper = {
 
         if( !this.isCaster() ){
             // 視聴者のときの再生履歴取得
-            let handleMessage = async ( request, sender, sendResponse ) => {
+            let handleMessage = ( request, sender, sendResponse ) => {
                 switch( request.cmd ){
                 case 'playvideo':
                     if( request.lvid == this.getLiveId() ){
-                        console.log( `Now playing sm|nm ${request.video_id}` );
-                        let vinfo;
-                        try{
-                            vinfo = await this.getVideoInfo( `sm${request.video_id}` );
-                        }catch( e ){
+                        (async () => {
+                            console.log( `Now playing sm|nm ${request.video_id}` );
+                            let vinfo;
                             try{
-                                vinfo = await this.getVideoInfo( `nm${request.video_id}` );
+                                vinfo = await this.getVideoInfo( `sm${request.video_id}` );
                             }catch( e ){
+                                try{
+                                    vinfo = await this.getVideoInfo( `nm${request.video_id}` );
+                                }catch( e ){
+                                }
                             }
-                        }
-                        if( vinfo ){
-                            NicoLiveHistory.addHistory( vinfo );
-                            this.currentVideo = vinfo;
-                            let now = GetCurrentTime();
-                            this.currentVideo.play_begin = now;
-                            this.currentVideo.play_end = now + parseInt( this.currentVideo.length_ms / 1000 );
-                            document.querySelector( '#remaining-time-main' ).textContent = vinfo.title;
-                        }
+                            if( vinfo ){
+                                NicoLiveHistory.addHistory( vinfo );
+                                this.currentVideo = vinfo;
+                                let now = GetCurrentTime();
+                                this.currentVideo.play_begin = now;
+                                this.currentVideo.play_end = now + parseInt( this.currentVideo.length_ms / 1000 );
+                                document.querySelector( '#remaining-time-main' ).textContent = vinfo.title;
+                            }
+                        })();
                     }
                     break;
                 default:
                     break;
                 }
-            }
+            };
             browser.runtime.onMessage.addListener( handleMessage );
         }
 
