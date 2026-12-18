@@ -399,7 +399,7 @@ var NicoLiveHelper = {
                 //this.currentVideo = null;
                 throw err;
             }catch( e ){
-                this.showAlert( `${vinfo.video_id}の再生に失敗しました` );
+                this.showAlert( `${vinfo.video_id}: ${err.meta.errorMessage}` );
                 throw null;
             }
         }
