@@ -177,7 +177,8 @@ var VideoListHelper = {
      * @param {string} removeMethodName
      */
     handleButtonClick: function( target, ev, removeMethodName ){
-        let action = ev.target.getAttribute( 'function' );
+        let btn = ev.target.closest ? ev.target.closest( '[function]' ) : ev.target;
+        let action = btn ? btn.getAttribute( 'function' ) : null;
         let tr = FindParentElement( ev.target, 'tr' );
         let index = tr.sectionRowIndex;
 

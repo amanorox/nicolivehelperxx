@@ -3,18 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <title>New NicoLive Helper</title>
+  <link rel="stylesheet" href="../styles/tailwind.css">
   <script src="../libs/browser-polyfill.js"></script>
   <script src="verup.js"></script>
-
   <link rel="shortcut icon" href="../icons/icon-16.png">
 </head>
-<body>
-<div>
-  New NicoLive Helper <span id="version"></span> がインストールされました。
-</div>
-<div>
-  <a href="http://miku39.jp/nicolive/newnicolivehelper/%e6%9b%b4%e6%96%b0%e5%b1%a5%e6%ad%b4/">更新履歴
-  </a>
-</div>
+<body class="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-6">
+  <div class="w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-sm p-6 text-center flex flex-col items-center gap-4">
+    <div class="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center">
+      <img src="../icons/icon-48.png" alt="New NicoLive Helper" class="w-10 h-10">
+    </div>
+    <div class="space-y-1.5">
+      <h1 class="text-base font-bold text-slate-900">New NicoLive Helper</h1>
+      <p class="text-xs text-slate-600">
+        バージョン <span id="version" class="inline-block font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 rounded-full px-2 py-0.5 tabular-nums"></span> がインストールされました。
+      </p>
+    </div>
+    <a href="http://miku39.jp/nicolive/newnicolivehelper/%e6%9b%b4%e6%96%b0%e5%b1%a5%e6%ad%b4/"
+       target="_blank"
+       class="btn btn-md btn-primary-soft no-underline">
+      更新履歴を見る
+    </a>
+  </div>
 </body>
 </html>

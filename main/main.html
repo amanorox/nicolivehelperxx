@@ -4,9 +4,11 @@
   <meta charset="UTF-8">
   <title>New NicoLive Helper</title>
 
-  <link rel="stylesheet" href="../libs/external/bootstrap/bootstrap.css">
   <link rel="stylesheet" href="../libs/external/jquery-ui-1.12.1/jquery-ui.css">
   <link rel="stylesheet" href="../libs/external/jquery.contextMenu.css">
+  <link rel="stylesheet" href="../styles/tailwind.css">
+  <link rel="stylesheet" href="main.css">
+
   <script src="../libs/browser-polyfill.js"></script>
   <script src="../libs/protobuf.js"></script>
   <script src="../libs/schema.js"></script>
@@ -14,15 +16,12 @@
   <script src="../libs/external/jquery-3.3.1.js"></script>
   <script src="../libs/external/jquery-ui-1.12.1/jquery-ui.js"></script>
   <script src="../libs/external/jquery.contextMenu.js"></script>
-  <script src="../libs/external/popper.js"></script>
-  <script src="../libs/external/bootstrap/bootstrap.js"></script>
   <script src="../libs/external/dexie/dexie.js"></script>
-  <link rel="stylesheet" href="../libs/external/bootstrap/glyphicons.css">
+  <script src="../libs/ui.js"></script>
 
   <script src="../libs/sha1.js"></script>
   <script src="../libs/webspeech.js"></script>
 
-  <link rel="stylesheet" href="main.css">
   <script src="../libs/utils.js"></script>
   <script src="../libs/nicoapi.js"></script>
 
@@ -41,84 +40,127 @@
   <script src="stock.js"></script>
   <script src="comment.js"></script>
   <script src="main.js"></script>
-
 </head>
-<body>
+<body class="h-screen overflow-hidden bg-slate-50 text-slate-900">
 
-<!------------ タブ名 ------------>
-<header>
-  <div class="margin-lr-4">
-    <div class="btn-group">
-      <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-toggle="dropdown"
-              aria-haspopup="true" aria-expanded="false">
-        <img id="icon-thumbnail" src="../icons/icon-16.png" style="width:16px; height:16px;">
+<!-- ヘッダー & 操作パネル & タブバー -->
+<header class="bg-white border-b border-slate-200/90 select-none">
+  <!-- トップタイトルバー -->
+  <div class="flex items-center gap-2 px-2.5 py-1.5 border-b border-slate-100">
+    <div class="ui-dropdown">
+      <button type="button"
+              class="btn btn-sm btn-secondary px-2 gap-1"
+              data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="メニュー">
+        <img id="icon-thumbnail" src="../icons/icon-16.png" alt="" class="w-4 h-4 rounded-xs object-cover">
+        <svg class="w-3 h-3 text-slate-400 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="dropdown-menu">
-        <a id="create-next-live" class="dropdown-item" href="#">次枠を作成</a>
+        <a id="create-next-live" class="dropdown-item" href="#">
+          <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+          次枠を作成
+        </a>
         <div class="dropdown-divider"></div>
-        <a id="continuous-comment" class="dropdown-item" href="#">連続コメント</a>
-        <a id="enquete" class="dropdown-item" href="#">アンケート</a>
+        <a id="continuous-comment" class="dropdown-item" href="#">
+          <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          連続コメント
+        </a>
+        <a id="enquete" class="dropdown-item" href="#">
+          <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          アンケート
+        </a>
         <div class="dropdown-divider"></div>
-        <a id="mylist-manager" class="dropdown-item" href="#">マイリストマネージャー</a>
-        <a id="open-video-db" class="dropdown-item" href="#">動画DB</a>
-        <a id="save-comment" class="dropdown-item" href="#">コメントをファイルに保存</a>
+        <a id="mylist-manager" class="dropdown-item" href="#">
+          <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          マイリストマネージャー
+        </a>
+        <a id="open-video-db" class="dropdown-item" href="#">
+          <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          動画DB
+        </a>
+        <a id="save-comment" class="dropdown-item" href="#">
+          <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          コメントをファイルに保存
+        </a>
         <div class="dropdown-divider"></div>
-        <a id="open-settings" class="dropdown-item" href="#">設定</a>
+        <a id="open-settings" class="dropdown-item" href="#">
+          <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          設定
+        </a>
         <div class="dropdown-divider"></div>
-        <a id="close-window" class="dropdown-item" href="#">閉じる</a>
+        <a id="close-window" class="dropdown-item dropdown-item-danger" href="#">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          閉じる
+        </a>
       </div>
     </div>
-    <span id="community-id"></span>
-    <span id="live-title">[オフライン]</span>
-    <span>放送主：<span id="live-caster">---</span></span>
+
+    <span id="community-id" class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 rounded px-1.5 py-0.5 shrink-0 empty:hidden"></span>
+    <span id="live-title" class="text-xs font-semibold text-slate-900 truncate flex-1">[オフライン]</span>
+    <span class="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100/90 rounded-full px-2 py-0.5 shrink-0">
+      <span class="text-slate-400">放送主</span>
+      <span id="live-caster" class="font-medium text-slate-700 max-w-[100px] truncate">---</span>
+    </span>
   </div>
 
-  <fieldset style="padding: 2px;">
-    <legend>メイン画面
-      <select id="sel-playstyle" class="custom-select"
-              style="height: 2em;font-size: 9pt; padding-top:3px;">
-        <option value="0">手動再生</option>
-        <option value="1">自動(順次)</option>
-        <option value="2">自動(ランダム)</option>
-      </select>
-      <select id="sel-allow-request" class="custom-select"
-              style="height: 2em;font-size: 9pt; padding-top:3px;">
-        <option value="0">リクエスト許可</option>
-        <option value="1">リクエスト不可</option>
-      </select>
-      <button id="btn-play-next" type="button" class="btn btn-outline-primary btn-sm"
-              style="height:2em; padding-top:2px;">
-        <span class="glyphicon glyphicon-play"></span> 次を再生
-      </button>
-    </legend>
-    <div style="display:flex;">
-      <img id="btn-add-toriaezu-mylist" src="../icons/iconfinder_folder-add_83733.png" witdh="16" height="16"
-           style="cursor: pointer;"
-           title="あとで見るに追加">
-      <div id="progressbar" class="progress flex1" style="font-size:10.5px; height:1.5em;">
-        <span id="remaining-time-main" style="position:fixed;padding-left: 0.5em;">---(-0:00)</span>
-        <div id="progressbar-main" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
-             style="width: 0%" aria-valuemin="0" aria-valuemax="100"></div>
+  <!-- 再生コントロールデッキ -->
+  <div class="px-2.5 py-2 bg-slate-50/70">
+    <div class="bg-white rounded-lg border border-slate-200/90 shadow-2xs p-2 flex flex-col gap-1.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-[10.5px] font-semibold tracking-wide text-slate-400 uppercase mr-0.5">メイン画面</span>
+        <select id="sel-playstyle" class="field-select h-6 text-[11.5px]">
+          <option value="0">手動再生</option>
+          <option value="1">自動(順次)</option>
+          <option value="2">自動(ランダム)</option>
+        </select>
+        <select id="sel-allow-request" class="field-select h-6 text-[11.5px]">
+          <option value="0">リクエスト許可</option>
+          <option value="1">リクエスト不可</option>
+        </select>
+        <div class="flex-1"></div>
+        <button id="btn-play-next" type="button" class="btn btn-xs btn-primary px-2.5 h-6">
+          <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          次を再生
+        </button>
       </div>
-      <div>
-        <button id="btn-resend-info" type="button" class="btn btn-sm btn-info p-0 pr-2 pl-2" title="動画情報を運営コメントします">動画情報</button>
-        <button id="btn-stop-play" type="button" class="btn btn-sm btn-danger p-0 pr-2 pl-2">再生終了</button>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btn-add-toriaezu-mylist" type="button"
+                class="btn-icon w-6 h-6 shrink-0"
+                title="あとで見るに追加">
+          <svg class="w-3.5 h-3.5 text-slate-600 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+        </button>
+
+        <div id="progressbar" class="progress-track" title="クリックで時間表示を切り替え / 右クリックでメニュー">
+          <span id="remaining-time-main"
+                class="absolute inset-0 z-10 flex items-center px-2 text-[11px] font-medium text-slate-800 truncate tabular-nums pointer-events-none">---(-0:00)</span>
+          <div id="progressbar-main" class="progress-fill" role="progressbar"
+               style="width: 0%" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-resend-info" type="button" class="btn btn-xs btn-info-soft h-6"
+                  title="動画情報を運営コメントします">動画情報</button>
+          <button id="btn-stop-play" type="button" class="btn btn-xs btn-danger h-6">再生終了</button>
+        </div>
       </div>
     </div>
-  </fieldset>
+  </div>
 
+  <!-- ナビゲーションタブ -->
   <ul class="nav nav-tabs" role="tablist">
     <li class="nav-item">
       <a class="nav-link" data-toggle="tab" href="#tab-request" role="tab">
         リクエスト
-        <span id="number-of-requests" class="badge badge-secondary">0</span>
+        <span id="number-of-requests" class="badge-count">0</span>
       </a>
     </li>
     <li class="nav-item">
       <a class="nav-link" data-toggle="tab" href="#tab-stock" role="tab">
-        <span id="icon-stock-random" style="display:none;" class="glyphicon glyphicon-random"></span>
+        <span id="icon-stock-random" style="display:none;" class="text-blue-600" title="ランダム再生ON">
+          <svg class="w-3 h-3 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        </span>
         ストック
-        <span id="number-of-stocks" class="badge badge-secondary">0</span>
+        <span id="number-of-stocks" class="badge-count">0</span>
       </a>
     </li>
     <li class="nav-item">
@@ -133,12 +175,12 @@
   </ul>
 </header>
 
-<div class="tab-content">
+<div class="tab-content bg-slate-50">
   <!-- リクエスト -->
   <div class="tab-pane" id="tab-request" role="tabpanel">
-    <div id="tab-request-body" class="margin-lr-4">
-      <div class="form-inline">
-        <select id="sel-request-set" class="custom-select custom-select-sm" style="font-size:9pt;">
+    <div id="tab-request-body" class="flex flex-col h-full">
+      <div class="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border-b border-slate-200/80 shrink-0">
+        <select id="sel-request-set" class="field-select w-12" title="リクエストセット">
           <option value="0">0</option>
           <option value="1">1</option>
           <option value="2">2</option>
@@ -150,25 +192,33 @@
           <option value="8">8</option>
           <option value="9">9</option>
         </select>
-        <div class="btn-group" style="margin-right:2px;">
-          <button id="btn-shuffle-request" type="button" class="btn btn-outline-primary btn-sm">シャッフル</button>
-          <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle dropdown-toggle-split"
-                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+
+        <div class="btn-group">
+          <button id="btn-shuffle-request" type="button" class="btn btn-sm btn-primary-soft">シャッフル</button>
+          <button type="button" class="btn btn-sm btn-primary-soft px-1.5"
+                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="リクエストメニュー">
+            <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
           <div class="dropdown-menu">
-            <a id="menu-sort-by-comment-no" class="dropdown-item" href="#"><span
-                    class="glyphicon glyphicon-sort-by-order"></span> コメント番号順に並べ替え</a>
+            <a id="menu-sort-by-comment-no" class="dropdown-item" href="#">
+              <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h4"/><path d="M11 8h7"/><path d="M11 12h10"/></svg>
+              コメント番号順に並べ替え
+            </a>
             <div class="dropdown-divider"></div>
-            <a id="menu-remove-all-requests" class="dropdown-item" href="#"><span
-                    class="glyphicon glyphicon-trash"></span> リクエストを全て削除</a>
+            <a id="menu-remove-all-requests" class="dropdown-item dropdown-item-danger" href="#">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              リクエストを全て削除
+            </a>
           </div>
         </div>
-        <input id="input-request-video" class="form-control form-control-sm" type="text" placeholder="動画ID..."
-               style="flex:1;">
-        <button id="btn-add-request" class="btn btn-sm btn-outline-primary">追加</button>
-        <span id="total-request-time" style="margin-left:4px;">0分00秒</span>
+
+        <input id="input-request-video" class="field-input flex-1 min-w-0" type="text" placeholder="動画IDを追加...">
+        <button id="btn-add-request" class="btn btn-sm btn-primary">追加</button>
+        <span id="total-request-time" class="text-[11px] font-medium text-slate-500 bg-slate-100 rounded px-2 py-1 tabular-nums shrink-0">0分00秒</span>
       </div>
-      <div class="flex1">
-        <table id="request-table" class="table table-hover video-list">
+
+      <div class="flex1 bg-white">
+        <table id="request-table" class="video-list w-full border-collapse">
           <tbody id="request-table-body">
           </tbody>
         </table>
@@ -176,10 +226,11 @@
     </div>
   </div>
 
+  <!-- ストック -->
   <div class="tab-pane" id="tab-stock" role="tabpanel">
-    <div id="tab-stock-body" class="margin-lr-4">
-      <div class="form-inline">
-        <select id="sel-stock-set" class="custom-select custom-select-sm" style="font-size:9pt;">
+    <div id="tab-stock-body" class="flex flex-col h-full">
+      <div class="flex items-center gap-1.5 flex-wrap px-2.5 py-1.5 bg-white border-b border-slate-200/80 shrink-0">
+        <select id="sel-stock-set" class="field-select w-12" title="ストックセット">
           <option value="0">0</option>
           <option value="1">1</option>
           <option value="2">2</option>
@@ -191,23 +242,30 @@
           <option value="8">8</option>
           <option value="9">9</option>
         </select>
-        <div class="btn-group" style="margin-right:2px;">
-          <button id="btn-shuffle-stock" type="button" class="btn btn-outline-primary btn-sm">シャッフル</button>
-          <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle dropdown-toggle-split"
-                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+
+        <div class="btn-group">
+          <button id="btn-shuffle-stock" type="button" class="btn btn-sm btn-primary-soft">シャッフル</button>
+          <button type="button" class="btn btn-sm btn-primary-soft px-1.5"
+                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="ストックメニュー">
+            <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
           <div class="dropdown-menu">
-            <div class="form-check">
-              <a class="dropdown-item" href="#stock-random">
-                <label title="ストックをランダム再生します">
-                  ランダム再生&nbsp;
-                  <input id="play-stock-random" type="checkbox" class="form-check-input">
-                </label>
-              </a>
+            <div class="px-3 py-1.5 hover:bg-blue-50 transition-colors">
+              <label class="flex items-center justify-between gap-2 text-xs text-slate-700 cursor-pointer select-none" title="ストックをランダム再生します">
+                <span>ランダム再生</span>
+                <input id="play-stock-random" type="checkbox" class="field-checkbox">
+              </label>
             </div>
+            <div class="dropdown-divider"></div>
 
             <div class="dropdown-submenu">
-              <a class="dropdown-item" href="#"><span
-                      class="glyphicon glyphicon-sort-by-attributes"></span> 昇順</a>
+              <a class="dropdown-item justify-between" href="#">
+                <span class="inline-flex items-center gap-2">
+                  <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="M11 12h4"/><path d="M11 16h7"/><path d="M11 20h10"/></svg>
+                  昇順
+                </span>
+                <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="m9 18 6-6-6-6"/></svg>
+              </a>
               <div id="stock-sort-ascending-order" class="dropdown-menu">
                 <a class="dropdown-item" href="#play">再生数</a>
                 <a class="dropdown-item" href="#comment">コメント数</a>
@@ -216,14 +274,18 @@
                 <a class="dropdown-item" href="#date">投稿日時</a>
                 <a class="dropdown-item" href="#mylistrate">マイリスト率</a>
                 <a class="dropdown-item" href="#title">タイトル</a>
-                <!--<a class="dropdown-item" href="#">マイリスト登録日時</a>-->
-                <!--<a class="dropdown-item" href="#">広告ポイント</a>-->
                 <a class="dropdown-item" href="#bitrate">ビットレート</a>
               </div>
             </div>
+
             <div class="dropdown-submenu">
-              <a class="dropdown-item" href="#"><span
-                      class="glyphicon glyphicon-sort-by-attributes-alt"></span> 降順</a>
+              <a class="dropdown-item justify-between" href="#">
+                <span class="inline-flex items-center gap-2">
+                  <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></svg>
+                  降順
+                </span>
+                <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="m9 18 6-6-6-6"/></svg>
+              </a>
               <div id="stock-sort-descending-order" class="dropdown-menu">
                 <a class="dropdown-item" href="#play">再生数</a>
                 <a class="dropdown-item" href="#comment">コメント数</a>
@@ -232,48 +294,59 @@
                 <a class="dropdown-item" href="#date">投稿日時</a>
                 <a class="dropdown-item" href="#mylistrate">マイリスト率</a>
                 <a class="dropdown-item" href="#title">タイトル</a>
-                <!--<a class="dropdown-item" href="#">マイリスト登録日時</a>-->
-                <!--<a class="dropdown-item" href="#">広告ポイント</a>-->
                 <a class="dropdown-item" href="#bitrate">ビットレート</a>
               </div>
             </div>
 
             <div class="dropdown-divider"></div>
-            <a id="menu-stock-update-all" class="dropdown-item" href="#"><span
-                    class="glyphicon glyphicon-refresh"></span> ストックの情報を全更新</a>
+            <a id="menu-stock-update-all" class="dropdown-item" href="#">
+              <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              ストックの情報を全更新
+            </a>
             <div class="dropdown-divider"></div>
-            <a id="menu-remove-played" class="dropdown-item" href="#"><span
-                    class="glyphicon glyphicon-trash"></span> 再生済みを削除</a>
-            <a id="menu-remove-all-stock" class="dropdown-item" href="#"><span
-                    class="glyphicon glyphicon-trash"></span> ストックを全て削除</a>
+            <a id="menu-remove-played" class="dropdown-item dropdown-item-danger" href="#">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              再生済みを削除
+            </a>
+            <a id="menu-remove-all-stock" class="dropdown-item dropdown-item-danger" href="#">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              ストックを全て削除
+            </a>
           </div>
         </div>
-        <div class="btn-group" title="マイリストから動画を追加します。">
-          <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" style="margin-right:2px;"
+
+        <div class="ui-dropdown" title="マイリストから動画を追加します。">
+          <button type="button" class="btn btn-sm btn-secondary gap-1"
                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
             マイリスト
+            <svg class="w-3 h-3 text-slate-400 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
-          <div id="menu-stock-mylist" class="dropdown-menu" style="max-height:200px; overflow-y:auto;">
+          <div id="menu-stock-mylist" class="dropdown-menu max-h-52 overflow-y-auto">
             <a class="dropdown-item" href="#" nico_grp_id="deflist">あとで見る</a>
             <div class="dropdown-divider"></div>
           </div>
         </div>
-        <div class="input-group input-group-sm" style="flex:1;">
-          <input id="input-stock-video" type="text" class="form-control" placeholder="動画ID または mylist/xxx..."
+
+        <div class="flex items-center flex-1 min-w-[140px]">
+          <input id="input-stock-video" type="text"
+                 class="field-input flex-1 min-w-0 rounded-r-none border-r-0"
+                 placeholder="動画ID または mylist/xxx..."
                  aria-describedby="basic-addon1">
-          <span class="input-group-btn">
-            <button id="btn-add-stock" class="btn btn-sm btn-outline-primary" type="button">追加</button>
-          </span>
+          <button id="btn-add-stock" class="btn btn-sm btn-primary rounded-l-none shrink-0" type="button">追加</button>
         </div>
-        <span id="total-stock-time" style="margin-left:4px;">0分00秒</span>
-        <span id="stock-queue-status" style="display:none; margin-left:8px;">
-          動画情報取得中: <span id="stock-queue-remaining">0</span>件待機
-          <button id="btn-cancel-stock-queue" type="button" class="btn btn-outline-danger btn-sm"
+
+        <span id="total-stock-time" class="text-[11px] font-medium text-slate-500 bg-slate-100 rounded px-2 py-1 tabular-nums shrink-0">0分00秒</span>
+
+        <span id="stock-queue-status" style="display:none;"
+              class="inline-flex items-center gap-1.5 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-0.5">
+          <span>動画情報取得中: <strong id="stock-queue-remaining" class="tabular-nums">0</strong>件待機</span>
+          <button id="btn-cancel-stock-queue" type="button" class="btn btn-xs btn-danger-soft h-5 px-1.5"
                   title="ストックへの追加処理を中断します">中断</button>
         </span>
       </div>
-      <div id="stock-view" class="flex1">
-        <table id="stock-table" class="table table-hover video-list">
+
+      <div id="stock-view" class="flex1 bg-white">
+        <table id="stock-table" class="video-list w-full border-collapse">
           <tbody id="stock-table-body">
           </tbody>
         </table>
@@ -281,24 +354,21 @@
     </div>
   </div>
 
-
+  <!-- コメント -->
   <div class="tab-pane" id="tab-comment" role="tabpanel">
-    <!-- コメント -->
-    <div id="tab-comment-body" class="margin-lr-4">
-      <div style="display:flex;">
-        <select id="type-of-comment" class="custom-select">
+    <div id="tab-comment-body" class="flex flex-col h-full">
+      <div class="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border-b border-slate-200/80 shrink-0">
+        <select id="type-of-comment" class="field-select shrink-0">
           <option value="0" selected>運営</option>
           <option value="1">視聴者</option>
         </select>
-        <div class="input-group" style="flex:1;">
-          <input id="comment-command" class="form-control" type="text"
+        <div class="flex items-center flex-1 min-w-0">
+          <input id="comment-command" class="field-input rounded-r-none border-r-0 w-24 shrink-0" type="text"
                  autocomplete="on" list="comment-command-autocomplete" placeholder="コマンド">
-          <input id="txt-input-comment" class="form-control" name="comment" maxlength="1024"
+          <input id="txt-input-comment" class="field-input rounded-none border-r-0 flex-1 min-w-0" name="comment" maxlength="1024"
                  autocomplete="on" list="comment-autocomplete"
                  placeholder="コメントを入力してください...">
-          <div class="input-group-append">
-            <button id="btn-send-comment" class="btn btn-outline-primary" type="button">送信</button>
-          </div>
+          <button id="btn-send-comment" class="btn btn-sm btn-primary rounded-l-none shrink-0" type="button">送信</button>
         </div>
         <datalist id="comment-command-autocomplete">
           <option value=""></option>
@@ -321,27 +391,27 @@
         <datalist id="comment-autocomplete">
         </datalist>
       </div>
-      <div id="comment-view" class="flex1">
-        <table id="comment-table">
+      <div id="comment-view" class="flex1 bg-white">
+        <table id="comment-table" class="w-full border-collapse">
         </table>
       </div>
     </div>
   </div>
 
-  <div class="tab-pane margin-lr-4" id="tab-history" role="tabpanel">
-    <!-- 再生履歴 -->
-    <div id="tab-history-body">
-      <div style="display:flex;">
-        <select id="sel-history-display-type">
+  <!-- 再生履歴 -->
+  <div class="tab-pane" id="tab-history" role="tabpanel">
+    <div id="tab-history-body" class="flex flex-col h-full">
+      <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-white border-b border-slate-200/80 shrink-0">
+        <select id="sel-history-display-type" class="field-select">
           <option value="0">テキスト表示</option>
           <option value="1">リスト表示</option>
         </select>
-        <div class="flex1"></div>
-        <button id="btn-clear-history" class="btn btn-sm btn-outline-danger">履歴を全て削除</button>
+        <button id="btn-clear-history" class="btn btn-sm btn-danger-soft">履歴を全て削除</button>
       </div>
-      <div class="flex1" style="padding: 4px;">
-        <textarea id="txt-play-history" contextmenu="history-copy-video-id"></textarea>
-        <table id="tbl-play-history" class="table table-hover video-list">
+      <div class="flex1 bg-white p-2">
+        <textarea id="txt-play-history" contextmenu="history-copy-video-id"
+                  class="field-textarea w-full h-full font-mono text-xs resize-none"></textarea>
+        <table id="tbl-play-history" class="video-list w-full border-collapse">
           <tbody id="tbl-play-history-body">
           </tbody>
         </table>
@@ -352,48 +422,50 @@
     </div>
   </div>
 
-  <div class="tab-pane margin-lr-4" id="tab-user-manage" role="tabpanel">
-    <!-- 視聴者管理-->
-    <div style="display:flex; flex-direction: column;height:100%;">
-      <div style="border:1px inset gray; background-color: #f0f0f0;">
-        <input id="add-user-id" type="text" placeholder="ユーザーID">
-        <input id="add-kotehan" type="text" placeholder="コテハン">
-        <select id="add-reflection-type" class="custom-select">
+  <!-- 視聴者管理 -->
+  <div class="tab-pane" id="tab-user-manage" role="tabpanel">
+    <div class="flex flex-col h-full">
+      <div class="flex items-center gap-1.5 flex-wrap px-2.5 py-2 bg-white border-b border-slate-200/80 shrink-0">
+        <input id="add-user-id" type="text" class="field-input w-28" placeholder="ユーザーID">
+        <input id="add-kotehan" type="text" class="field-input w-28" placeholder="コテハン">
+        <select id="add-reflection-type" class="field-select">
           <option value="0">なし</option>
           <option value="1">運営コメント</option>
         </select>
-        <input id="add-display-name" type="text" placeholder="表示名">
-        <button id="btn-add-user" type="button" class="btn btn-primary btn-sm">追加</button>
+        <input id="add-display-name" type="text" class="field-input flex-1 min-w-[90px]" placeholder="表示名">
+        <button id="btn-add-user" type="button" class="btn btn-sm btn-primary">追加</button>
       </div>
-      <div id="tab-user-manage-body" class="flex1" style="overflow:auto;">
-        <table style="width:100%; border:1px solid gray;">
-          <tr>
-            <th>ユーザーID</th>
-            <th>コテハン</th>
-            <th>リクエスト回数</th>
-            <th>リフレクション</th>
-            <th>色</th>
-            <th>表示名</th>
-            <th></th>
-          </tr>
-          <tbody id="tbl-user-management">
+      <div id="tab-user-manage-body" class="flex1 bg-white overflow-auto">
+        <table class="w-full border-collapse text-xs">
+          <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px]">
+            <tr>
+              <th class="px-2 py-1.5 text-left font-semibold">ユーザーID</th>
+              <th class="px-2 py-1.5 text-left font-semibold">コテハン</th>
+              <th class="px-2 py-1.5 text-right font-semibold">リクエスト回数</th>
+              <th class="px-2 py-1.5 text-left font-semibold">リフレクション</th>
+              <th class="px-2 py-1.5 text-left font-semibold">色</th>
+              <th class="px-2 py-1.5 text-left font-semibold">表示名</th>
+              <th class="px-2 py-1.5 w-8"></th>
+            </tr>
+          </thead>
+          <tbody id="tbl-user-management" class="divide-y divide-slate-100">
           </tbody>
         </table>
       </div>
 
       <template id="template-um-user">
-        <tr class="um-row">
-          <td class="um-user_id" style="max-width: 8em; white-space: nowrap; overflow:hidden; padding-right:4px;"></td>
-          <td class="um-kotehan"></td>
-          <td class="um-request_num"></td>
-          <td>
-            <select class="um-reflection_type">
+        <tr class="um-row hover:bg-blue-50/50 transition-colors">
+          <td class="um-user_id px-2 py-1.5 text-slate-500 font-mono text-[11px] max-w-[8em] whitespace-nowrap overflow-hidden text-ellipsis"></td>
+          <td class="um-kotehan px-2 py-1.5 text-slate-800 font-medium"></td>
+          <td class="um-request_num px-2 py-1.5 text-right tabular-nums text-slate-600"></td>
+          <td class="px-2 py-1">
+            <select class="um-reflection_type field-select h-6 text-[11px]">
               <option value="0">なし</option>
               <option value="1">運営コメント</option>
             </select>
           </td>
-          <td>
-            <select class="um-reflection_color" style="width:4em;">
+          <td class="px-2 py-1">
+            <select class="um-reflection_color h-6 rounded border border-slate-200 px-1 text-[11px] w-16">
               <option style="background-color:white;" value="white">white</option>
               <option style="background-color:red;" value="red">red</option>
               <option style="background-color:green;" value="green">green</option>
@@ -406,9 +478,11 @@
               <option style="background-color:#cc9;" value="niconicowhite">niconicowhite</option>
             </select>
           </td>
-          <td class="um-display_name"></td>
-          <td class="um-btn-remove" title="設定を削除"><span style="cursor:pointer; color:red;"
-                                                        class="glyphicon glyphicon-remove"></span>
+          <td class="um-display_name px-2 py-1.5 text-slate-700"></td>
+          <td class="um-btn-remove px-2 py-1.5 text-center" title="設定を削除">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded text-rose-500 hover:bg-rose-50 hover:text-rose-700 cursor-pointer transition-colors">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </span>
           </td>
         </tr>
       </template>
@@ -416,141 +490,143 @@
   </div>
 </div>
 
-<div id="my-alert" style="left:0; right:0; z-index: 3; position:absolute; display:none;"
-     class="alert alert-warning my-alert" role="alert">
-  <span class="glyphicon glyphicon-warning-sign"></span>
-  <span id="my-alert-message"></span>
+<!-- アラートバナー -->
+<div id="my-alert" style="display:none;"
+     class="my-alert fixed left-2 right-2 z-30 rounded-lg border border-amber-300 bg-amber-50/95 backdrop-blur-xs px-3 py-2 text-xs font-medium text-amber-900 shadow-md"
+     role="alert">
+  <div class="flex items-center gap-2">
+    <svg class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span id="my-alert-message"></span>
+  </div>
 </div>
 
-<footer class="pl-2 pr-2" style="display:flex;">
-  Vol:
-  <div id="volume-slider" class="ml-2 mt-1" style="width:10em;">
-    <div id="custom-handle" class="ui-slider-handle" style="width:2em; text-align: center;"></div>
+<!-- フッターステータスバー -->
+<footer class="fixed bottom-0 left-0 right-0 h-8 bg-white border-t border-slate-200 px-2.5 flex items-center gap-2 text-[11px] text-slate-600 select-none z-20">
+  <div class="flex items-center gap-2">
+    <span class="inline-flex items-center gap-1 text-slate-500 font-medium">
+      <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      Vol
+    </span>
+    <div id="volume-slider" class="w-28 ml-3.5">
+      <div id="custom-handle" class="ui-slider-handle"></div>
+    </div>
   </div>
-  <div style="flex:1;"></div>
-  <span id="status-autoplay" class="badge badge-success">自動再生</span>
-  <span id="status-allow-request" class="badge badge-info ml-2">リクエスト受付中</span>
-  <div class="mr-1 ml-2">
-    来 <span id="number-of-listeners">0</span>
+
+  <div class="flex-1"></div>
+
+  <span id="status-autoplay" class="status-pill bg-emerald-50 text-emerald-700 border-emerald-200">自動再生</span>
+  <span id="status-allow-request" class="status-pill bg-sky-50 text-sky-700 border-sky-200">リクエスト受付中</span>
+
+  <div class="inline-flex items-center gap-1 pl-2 border-l border-slate-200 text-slate-600 tabular-nums" title="来場者数">
+    <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span id="number-of-listeners" class="font-semibold text-slate-800">0</span>
   </div>
-  <span id="live-progress" class="pl-1 pr-1" style="border-left: 1px solid gray;">0:00</span>
+
+  <span id="live-progress" class="pl-2 border-l border-slate-200 font-semibold text-slate-700 tabular-nums" title="放送経過時間">0:00</span>
+
   <div id="slider-microphone-volume"
-       style="display:none; position:fixed; bottom: 20px; right:16px; height:100px;"></div>
-  <img id="microphone-volume-setting" title="マイク音量:0" src="../icons/microphone.png" class="pl-1"
-       style="border-left: 1px solid gray; margin-right: 0.5em;">
+       style="display:none; position:fixed; bottom: 38px; right:14px; height:100px; z-index:40;"></div>
+  <button id="microphone-volume-setting" type="button" title="マイク音量:0"
+          class="inline-flex items-center justify-center w-6 h-6 rounded hover:bg-slate-100 text-slate-500 hover:text-slate-800 border-l border-slate-200 pl-1.5 ml-0.5 cursor-pointer transition-colors">
+    <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+  </button>
 </footer>
 
 <!-- サムネイル表示 -->
 <iframe id="iframe-thumbnail" width="312" height="0" src="about:blank" scrolling="no"
-        style="display:none; opacity:0; border:solid 1px #CCC;float:left;position:fixed;bottom:30px;left:25px;"
+        class="rounded-lg shadow-xl border border-slate-200 bg-white"
+        style="display:none; opacity:0; position:fixed; bottom:36px; left:25px; z-index:50;"
         frameborder="0"></iframe>
-
 
 <!-- 再生履歴表示のテンプレート -->
 <template id="template-history">
-  <tr class="nico-video-row" style="border-bottom: 1px solid gray;">
-    <td>
-      <a class="nico-link" href="#" target="_blank">
-        <div style="position:relative; float:left; margin-right:4px; margin-bottom: 2px;">
-          <img class="nico-thumbnail" src="">
-          <span class="nico-bitrate" style="display:none;"></span>
-        </div>
-      </a>
-      <div class="nico-title"></div>
-      <div class="nico-video-prop"></div>
-      <div class="nico-playtime"></div>
-      <!--
-      <div class="btn-toolbar" style="clear:left; margin-top:1px;" role="toolbar"
-           aria-label="Toolbar with button groups">
-        <div class="btn-group btn-group-sm mr-2" role="group" aria-label="First group">
-          <button type="button" class="btn btn-outline-primary btn-sm" function="play">
-            <span class="glyphicon glyphicon-play"></span> 再生
-          </button>
-        </div>
-        <div class="btn-group btn-group-sm" role="group" aria-label="Fourth group">
-          <button class="btn btn-outline-info btn-nico-details" type="button" data-toggle="collapse"
-                  data-target="#collapseExample"
-                  aria-expanded="false" aria-controls="collapseExample">
-            <span class="glyphicon glyphicon-list-alt" aria-hidden="true"></span>
-            詳細
-          </button>
-        </div>
-        <div style="flex:1;"></div>
-        <div class="btn-group btn-group-sm mr-2" role="group" aria-label="Third group">
-          <button type="button" class="btn btn-outline-danger btn-sm" function="remove">
-            <span class="glyphicon glyphicon-remove"></span> 削除
-          </button>
+  <tr class="nico-video-row border-b border-slate-200/80 hover:bg-blue-50/35 transition-colors">
+    <td class="p-2">
+      <div class="flex items-start gap-2.5">
+        <a class="nico-link shrink-0" href="#" target="_blank">
+          <div class="relative rounded-md overflow-hidden border border-slate-200/80 bg-slate-100 shadow-2xs">
+            <img class="nico-thumbnail block object-cover" src="" alt="">
+            <span class="nico-bitrate" style="display:none;"></span>
+          </div>
+        </a>
+        <div class="flex-1 min-w-0">
+          <div class="nico-title text-xs font-semibold text-slate-800 leading-snug break-words"></div>
+          <div class="nico-video-prop text-[11px] text-slate-500 tabular-nums mt-0.5"></div>
+          <div class="nico-playtime text-[10.5px] text-slate-400 tabular-nums mt-0.5"></div>
         </div>
       </div>
-      -->
     </td>
   </tr>
 </template>
 
-
 <!-- 動画情報のテンプレート -->
 <template id="template-video-info">
-  <tr class="nico-video-row" style="border-bottom: 1px solid gray;">
-    <td>
-      <a class="nico-link" href="#" target="_blank">
-        <div style="position:relative; float:left; margin-right:4px; margin-bottom: 2px;">
-          <img class="nico-thumbnail" src="">
-          <span class="nico-bitrate" style="display:none;"></span>
+  <tr class="nico-video-row border-b border-slate-200/80 hover:bg-blue-50/35 transition-colors">
+    <td class="p-2">
+      <div class="flex items-start gap-2.5">
+        <a class="nico-link shrink-0" href="#" target="_blank">
+          <div class="relative rounded-md overflow-hidden border border-slate-200/80 bg-slate-100 shadow-2xs">
+            <img class="nico-thumbnail block object-cover" src="" alt="">
+            <span class="nico-bitrate" style="display:none;"></span>
+          </div>
+        </a>
+        <div class="flex-1 min-w-0">
+          <div class="nico-title text-xs font-semibold text-slate-800 leading-snug break-words"></div>
+          <div class="nico-video-prop text-[11px] text-slate-500 tabular-nums mt-0.5"></div>
         </div>
-      </a>
-      <div class="nico-title"></div>
-      <div class="nico-video-prop"></div>
-      <div class="nico-details collapse">
-        <hr>
-        <div class="nico-description"></div>
-        <hr>
-        <div class="nico-tags"></div>
       </div>
-      <div class="btn-toolbar" style="clear:left; margin-top:1px;" role="toolbar"
-           aria-label="Toolbar with button groups">
-        <div class="btn-group btn-group-sm mr-2" role="group" aria-label="First group">
-          <button type="button" class="btn btn-outline-primary btn-sm" function="play">
-            <span class="glyphicon glyphicon-play"></span> 再生
+
+      <div class="nico-details ui-collapse mt-2 rounded-md bg-slate-50 border border-slate-200/80 p-2 text-[11.5px] text-slate-600">
+        <div class="nico-description leading-relaxed break-words"></div>
+        <hr class="my-1.5 border-dashed border-slate-200">
+        <div class="nico-tags flex flex-wrap gap-1"></div>
+      </div>
+
+      <div class="btn-toolbar flex items-center gap-1.5 flex-wrap mt-2" role="toolbar"
+           aria-label="動画操作ツールバー">
+        <button type="button" class="btn btn-xs btn-primary-soft" function="play">
+          <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          再生
+        </button>
+
+        <div class="btn-group" role="group" aria-label="順序移動">
+          <button type="button" class="btn btn-xs btn-secondary px-1.5" function="move_up" title="1つ上へ">
+            <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+          </button>
+          <button type="button" class="btn btn-xs btn-secondary px-1.5" function="move_down" title="1つ下へ">
+            <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button type="button" class="btn btn-xs btn-secondary px-1.5" function="move_top" title="先頭へ">
+            <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/></svg>
+          </button>
+          <button type="button" class="btn btn-xs btn-secondary px-1.5" function="move_bottom" title="末尾へ">
+            <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>
           </button>
         </div>
-        <div class="btn-group btn-group-sm mr-2" role="group" aria-label="Second group">
-          <button type="button" class="btn btn-outline-secondary btn-sm" function="move_up">
-            <span class="glyphicon glyphicon-arrow-up" function="move_up"></span>
-          </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" function="move_down">
-            <span class="glyphicon glyphicon-arrow-down" function="move_down"></span>
-          </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" function="move_top">
-            <span class="glyphicon glyphicon-arrow-up" function="move_top"></span>
-            <span class="glyphicon glyphicon-arrow-up" function="move_top"></span>
-          </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" function="move_bottom">
-            <span class="glyphicon glyphicon-arrow-down" function="move_bottom"></span>
-            <span class="glyphicon glyphicon-arrow-down" function="move_bottom"></span>
-          </button>
+
+        <button class="btn btn-xs btn-info-soft btn-nico-details" type="button" data-toggle="collapse"
+                data-target="#collapseExample"
+                aria-expanded="false" aria-controls="collapseExample">
+          <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          詳細
+        </button>
+
+        <span class="request-user text-[11px] font-medium text-slate-600 empty:hidden"></span>
+        <span class="request-counter text-[11px] text-slate-400 tabular-nums empty:hidden"></span>
+        <span class="rights-code text-[10.5px] font-mono text-amber-700 bg-amber-50 rounded px-1 empty:hidden" style="cursor:default;"></span>
+
+        <div class="flex-1"></div>
+
+        <div class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 tabular-nums">
+          <span class="nico-index font-semibold text-slate-600 empty:hidden"></span>
+          <span class="nico-comment_no text-slate-400 empty:hidden"></span>
+          <span class="nico-timing font-medium text-blue-700 bg-blue-50/80 rounded px-1.5 py-0.5">+0:00</span>
         </div>
-        <div class="btn-group btn-group-sm" role="group" aria-label="Fourth group">
-          <button class="btn btn-outline-info btn-nico-details" type="button" data-toggle="collapse"
-                  data-target="#collapseExample"
-                  aria-expanded="false" aria-controls="collapseExample">
-            <span class="glyphicon glyphicon-list-alt" aria-hidden="true"></span>
-            詳細
-          </button>
-        </div>
-        <span class="request-user"></span>
-        <span class="request-counter"></span>
-        <span class="rights-code" style="cursor:default;margin-left:0.5em;"></span>
-        <div style="flex:1;"></div>
-        <div class="mr-2">
-          <span class="nico-index"></span>
-          <span class="nico-comment_no">C#1</span>
-          <span class="nico-timing">+0:00</span>
-        </div>
-        <div class="btn-group btn-group-sm mr-2" role="group" aria-label="Third group">
-          <button type="button" class="btn btn-outline-danger btn-sm btn-remove" function="remove">
-            <span class="glyphicon glyphicon-remove"></span> 削除
-          </button>
-        </div>
+
+        <button type="button" class="btn btn-xs btn-danger-soft btn-remove" function="remove">
+          <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          削除
+        </button>
       </div>
     </td>
   </tr>

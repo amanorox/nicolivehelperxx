@@ -1611,14 +1611,16 @@ var NicoLiveHelper = {
 
         vinfo.tags['jp'].forEach( ( elem, idx, arr ) => {
             let tag = document.createElement( 'span' );
-            tag.setAttribute( 'class', 'badge badge-secondary' );
-            tag.textContent = elem + ' ';
+            tag.setAttribute( 'class', 'badge-tag' );
+            tag.appendChild( document.createTextNode( elem ) );
 
             if( vinfo.tags_locked['jp'][idx] ){
                 let lockicon = document.createElement( 'span' );
-                lockicon.setAttribute( 'class', 'glyphicon glyphicon-lock' );
+                lockicon.setAttribute( 'class', 'inline-flex items-center text-amber-600' );
                 lockicon.setAttribute( 'aria-hidden', 'true' );
-                tag.append( lockicon );
+                lockicon.setAttribute( 'title', 'ロックされたタグ' );
+                lockicon.innerHTML = '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+                tag.appendChild( lockicon );
             }
 
             tags.appendChild( tag );
