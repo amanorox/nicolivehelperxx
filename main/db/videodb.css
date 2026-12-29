@@ -3,6 +3,10 @@ body {
     height: 100%;
 }
 
+body {
+    font-size: 9pt;
+}
+
 #tbl-result {
     width: 100%;
 }

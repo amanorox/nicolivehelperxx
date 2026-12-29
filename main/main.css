@@ -5,6 +5,10 @@ body {
     height: 100%;
 }
 
+body {
+    font-size: 9pt;
+}
+
 /* Status pills active/inactive transitions */
 #status-autoplay {
     opacity: 0.35;
@@ -54,7 +58,7 @@ body {
     padding: 4px 6px;
     border-bottom: 1px solid #f1f5f9;
     vertical-align: top;
-    font-size: 12px;
+    font-size: 9pt;
     line-height: 1.45;
 }
 
@@ -68,7 +72,7 @@ body {
 
 #comment-table td:last-child {
     color: #94a3b8;
-    font-size: 10.5px;
+    font-size: 9pt;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     padding-right: 8px;
@@ -91,7 +95,7 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
     color: #475569;
-    font-size: 11.5px;
+    font-size: 9pt;
 }
 
 /*----- 動画リスト -----*/
@@ -109,7 +113,7 @@ body {
 }
 
 .nico-bitrate {
-    font-size: 9.5px;
+    font-size: 9pt;
     font-weight: 600;
     line-height: 1.25;
     padding: 1px 4px;
@@ -136,7 +140,7 @@ body {
     display: inline-block;
     margin-left: 6px;
     padding: 1px 6px;
-    font-size: 10px;
+    font-size: 9pt;
     font-weight: 600;
     line-height: 1.4;
     color: #be123c;
@@ -151,7 +155,7 @@ body {
     display: inline-block;
     margin-right: 6px;
     padding: 1px 6px;
-    font-size: 10px;
+    font-size: 9pt;
     font-weight: 600;
     line-height: 1.4;
     color: #047857;
@@ -174,7 +178,7 @@ body {
     display: inline-block;
     margin-left: 6px;
     padding: 1px 6px;
-    font-size: 10px;
+    font-size: 9pt;
     font-weight: 600;
     line-height: 1.4;
     color: #475569;
@@ -188,7 +192,7 @@ body {
 .thVal {
     width: 100%;
     padding: 2px 6px;
-    font-size: 12px;
+    font-size: 9pt;
     border: 1px solid #3b82f6;
     border-radius: 4px;
     background: #ffffff;

@@ -28,8 +28,8 @@
     <div class="flex items-center gap-2.5">
       <img src="../icons/icon-32.png" alt="" class="w-6 h-6 rounded-md">
       <div>
-        <h1 class="text-sm font-bold text-slate-900 leading-tight">New NicoLive Helper 設定</h1>
-        <p class="text-[11px] text-slate-500">進行・動画情報・リクエスト・コメント・音声読み上げ</p>
+        <h1 class="text-lg font-bold text-slate-900 leading-tight">New NicoLive Helper 設定</h1>
+        <p class="text-sm text-slate-500">進行・動画情報・リクエスト・コメント・音声読み上げ</p>
       </div>
     </div>
     <button id="btn-save-config" type="button" class="btn btn-md btn-primary shadow-xs">
@@ -44,33 +44,33 @@
 
   <!-- 進行 -->
   <section class="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
-    <h2 class="text-xs font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-2">
+    <h2 class="text-base font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-2">
       <span class="w-1.5 h-4 rounded-full bg-blue-600 inline-block"></span>
       進行
     </h2>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="auto-open" class="field-checkbox">
         <span>自動でNicoLive Helperを開く</span>
       </label>
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="auto-start" class="field-checkbox">
         <span>自動で番組開始する</span>
       </label>
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="auto-extend" class="field-checkbox">
         <span>放送時に自動延長ボタンON</span>
       </label>
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="auto-create-next" class="field-checkbox">
         <span>番組終了時に番組作成ページを開く</span>
       </label>
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="auto-close-livepage" class="field-checkbox">
         <span>番組終了時に生放送ページを閉じる</span>
       </label>
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="auto-close" class="field-checkbox">
         <span>番組終了時にNicoLive Helperを閉じる</span>
       </label>
@@ -78,20 +78,20 @@
 
     <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-4">
       <div class="flex items-center gap-2">
-        <label for="play-default-volume" class="text-xs font-medium text-slate-600">デフォルト音量</label>
+        <label for="play-default-volume" class="text-base font-medium text-slate-600">デフォルト音量</label>
         <input id="play-default-volume" type="number" min="0" max="100" step="10" value="50"
                class="field-input w-20 text-right tabular-nums">
       </div>
       <div class="flex items-center gap-2">
-        <label for="autoplay-interval" class="text-xs font-medium text-slate-600">自動再生インターバル</label>
+        <label for="autoplay-interval" class="text-base font-medium text-slate-600">自動再生インターバル</label>
         <input id="autoplay-interval" type="number" min="0" max="60" value="10"
                class="field-input w-20 text-right tabular-nums" placeholder="秒数">
-        <span class="text-xs text-slate-500">秒</span>
+        <span class="text-base text-slate-500">秒</span>
       </div>
     </div>
 
     <div>
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="play-in-time" class="field-checkbox">
         <span>枠内に収まるように再生する動画を選択する</span>
       </label>
@@ -100,14 +100,14 @@
     <div class="pt-2 border-t border-slate-100 space-y-2">
       <div class="flex flex-wrap items-center gap-2">
         <label for="startup-comment" title="放送接続時に定型文をコメントします"
-               class="text-xs font-medium text-slate-600">スタートアップコメント</label>
+               class="text-base font-medium text-slate-600">スタートアップコメント</label>
         <select id="startup-comment" class="field-select min-w-[160px]">
           <option value="">なし</option>
         </select>
-        <span class="text-[11px] text-slate-400">※連続コメント機能を使ってテキストを用意します</span>
+        <span class="text-sm text-slate-400">※連続コメント機能を使ってテキストを用意します</span>
       </div>
       <label title="連続コメントで coXXX の名前で保存したテキストを使用します"
-             class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+             class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="startup-comment-by-community" class="field-checkbox">
         <span>コミュニティ別スタートアップコメントを行う</span>
       </label>
@@ -116,16 +116,16 @@
 
   <!-- 動画情報 -->
   <section class="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
-    <h2 class="text-xs font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-2">
+    <h2 class="text-base font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-2">
       <span class="w-1.5 h-4 rounded-full bg-sky-500 inline-block"></span>
       動画情報
     </h2>
 
     <div class="flex items-center gap-2">
-      <label for="videoinfo-interval" class="text-xs font-medium text-slate-600">送信間隔</label>
+      <label for="videoinfo-interval" class="text-base font-medium text-slate-600">送信間隔</label>
       <input id="videoinfo-interval" type="number" min="1" max="60" value="7"
              class="field-input w-20 text-right tabular-nums">
-      <span class="text-xs text-slate-500">秒</span>
+      <span class="text-base text-slate-500">秒</span>
     </div>
 
     <div class="space-y-1.5">
@@ -148,7 +148,7 @@
     </div>
 
     <div class="pt-1 space-y-1">
-      <label for="pname-whitelist" class="block text-xs font-medium text-slate-600">P名ホワイトリスト</label>
+      <label for="pname-whitelist" class="block text-base font-medium text-slate-600">P名ホワイトリスト</label>
       <textarea id="pname-whitelist" class="field-textarea w-full h-24 font-mono"
                 placeholder="1行ずつP名を列挙してください"></textarea>
     </div>
@@ -156,88 +156,88 @@
 
   <!-- リクエスト -->
   <section class="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
-    <h2 class="text-xs font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-2">
+    <h2 class="text-base font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-2">
       <span class="w-1.5 h-4 rounded-full bg-emerald-500 inline-block"></span>
       リクエスト
     </h2>
 
     <div class="flex items-center gap-2">
       <label for="max-request" title="1枠あたりの最大リクエスト回数を指定します"
-             class="text-xs font-medium text-slate-600">最大リクエスト回数</label>
+             class="text-base font-medium text-slate-600">最大リクエスト回数</label>
       <input id="max-request" type="number" min="0" max="99" value="0"
              class="field-input w-20 text-right tabular-nums" placeholder="">
-      <span class="text-xs text-slate-500">回（0: 無制限）</span>
+      <span class="text-base text-slate-500">回（0: 無制限）</span>
     </div>
 
     <div class="space-y-1.5">
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="request-no-duplicated" class="field-checkbox">
         <span>重複したリクエストを受け付けない</span>
       </label>
       <div class="flex flex-wrap items-center gap-2">
-        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+        <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
           <input type="checkbox" id="request-no-played" class="field-checkbox">
           <span>再生済み動画のリクエストを受け付けない</span>
         </label>
         <div class="flex items-center gap-1.5">
           <input id="request-allow-n-min-elapsed" type="number" min="0" max="9999" value="9999"
                  class="field-input w-20 text-right tabular-nums">
-          <span class="text-xs text-slate-500">分経過無効</span>
+          <span class="text-base text-slate-500">分経過無効</span>
         </div>
       </div>
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="request-no-ngvideo" class="field-checkbox">
         <span>NG動画を受け付けない</span>
       </label>
     </div>
 
     <div class="pt-2 border-t border-slate-100 space-y-2">
-      <label class="flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer">
+      <label class="flex items-center gap-2 text-base font-medium text-slate-800 cursor-pointer">
         <input type="checkbox" id="request-send-reply" class="field-checkbox">
         <span>リクエストへ応答コメントする</span>
       </label>
-      <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-md px-2.5 py-1.5">
+      <p class="text-sm text-slate-500 bg-slate-50 border border-slate-200/80 rounded-md px-2.5 py-1.5">
         短期間に連続して運営コメントを送信できないため、リクエスト等が殺到した場合に送信されない場合があります。
       </p>
 
       <div class="space-y-1.5 pt-1">
         <div class="flex items-center gap-2">
-          <div class="label text-xs text-slate-600 shrink-0">リクエスト受付時</div>
+          <div class="label text-base text-slate-600 shrink-0">リクエスト受付時</div>
           <input id="request-accept" type="text" class="field-input flex-1 min-w-0" placeholder="リクエストを受け付けたとき">
         </div>
         <div class="flex items-center gap-2">
-          <div class="label text-xs text-slate-600 shrink-0">リクエストを受け付けていない時</div>
+          <div class="label text-base text-slate-600 shrink-0">リクエストを受け付けていない時</div>
           <input id="request-not-allow" type="text" class="field-input flex-1 min-w-0" placeholder="リクエストを受け付けていないとき">
         </div>
         <div class="flex items-center gap-2">
-          <div class="label text-xs text-slate-600 shrink-0">生放送で引用再生できない動画の時</div>
+          <div class="label text-base text-slate-600 shrink-0">生放送で引用再生できない動画の時</div>
           <input id="request-no-live-play" type="text" class="field-input flex-1 min-w-0" placeholder="生放送で引用できない動画のとき">
         </div>
         <div class="flex items-center gap-2">
-          <div class="label text-xs text-slate-600 shrink-0">削除または見つからない時</div>
+          <div class="label text-base text-slate-600 shrink-0">削除または見つからない時</div>
           <input id="request-deleted" type="text" class="field-input flex-1 min-w-0" placeholder="削除または見つからない動画のとき">
         </div>
         <div class="flex items-center gap-2">
-          <div class="label text-xs text-slate-600 shrink-0">リクエスト済み動画の時</div>
+          <div class="label text-base text-slate-600 shrink-0">リクエスト済み動画の時</div>
           <input id="request-duplicated" type="text" class="field-input flex-1 min-w-0" placeholder="リクエスト済み動画を受け取った時">
         </div>
         <div class="flex items-center gap-2">
-          <div class="label text-xs text-slate-600 shrink-0">再生済み動画の時</div>
+          <div class="label text-base text-slate-600 shrink-0">再生済み動画の時</div>
           <input id="request-played" type="text" class="field-input flex-1 min-w-0" placeholder="再生済み動画を受け取った時">
         </div>
         <div class="flex items-center gap-2">
-          <div class="label text-xs text-slate-600 shrink-0">リクエスト回数の上限の時</div>
+          <div class="label text-base text-slate-600 shrink-0">リクエスト回数の上限の時</div>
           <input id="request-max-request" type="text" class="field-input flex-1 min-w-0" placeholder="リクエスト回数超過の時">
         </div>
         <div class="flex items-center gap-2">
-          <div class="label text-xs text-slate-600 shrink-0">NG動画の時</div>
+          <div class="label text-base text-slate-600 shrink-0">NG動画の時</div>
           <input id="request-ngvideo" type="text" class="field-input flex-1 min-w-0" placeholder="NG動画を受け取った時">
         </div>
       </div>
     </div>
 
     <div class="pt-1 space-y-1">
-      <label for="ng-video-list" class="block text-xs font-medium text-slate-600">NG動画</label>
+      <label for="ng-video-list" class="block text-base font-medium text-slate-600">NG動画</label>
       <textarea id="ng-video-list" class="field-textarea w-full h-24 font-mono"
                 placeholder="NG動画のIDを列挙してください"></textarea>
     </div>
@@ -245,29 +245,29 @@
 
   <!-- コメント -->
   <section class="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
-    <h2 class="text-xs font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-2">
+    <h2 class="text-base font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-2">
       <span class="w-1.5 h-4 rounded-full bg-amber-500 inline-block"></span>
       コメント
     </h2>
 
     <div class="flex flex-wrap gap-4">
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="comment-184" class="field-checkbox">
         <span>184(匿名)でコメントする</span>
       </label>
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="auto-kotehan" class="field-checkbox">
         <span>自動でコテハン登録する</span>
       </label>
     </div>
 
     <div class="flex flex-wrap items-center gap-4">
-      <label class="flex items-center gap-2 text-xs font-medium text-slate-600">
+      <label class="flex items-center gap-2 text-base font-medium text-slate-600">
         <span>コメント表示行数</span>
         <input id="comment-dispay-lines" type="number" min="1" max="5000" value="500"
                class="field-input w-24 text-right tabular-nums" placeholder="コメントの表示行数">
       </label>
-      <label class="flex items-center gap-2 text-xs font-medium text-slate-600">
+      <label class="flex items-center gap-2 text-base font-medium text-slate-600">
         <span>過去ログ取得行数</span>
         <input id="comment-backlog-num" type="number" min="50" max="500" value="50"
                class="field-input w-24 text-right tabular-nums" placeholder="過去ログ取得行数">
@@ -275,7 +275,7 @@
     </div>
 
     <div class="pt-2 border-t border-slate-100 flex items-center gap-3">
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="enable-chatbot" class="field-checkbox">
         <span>チャットボット有効</span>
       </label>
@@ -289,17 +289,17 @@
 
   <!-- 音声読み上げ -->
   <section class="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
-    <h2 class="text-xs font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-2">
+    <h2 class="text-base font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center gap-2">
       <span class="w-1.5 h-4 rounded-full bg-indigo-500 inline-block"></span>
       音声読み上げ
     </h2>
 
     <div class="flex flex-wrap gap-4">
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="do-speech" class="field-checkbox">
         <span>コメント読み上げを行う</span>
       </label>
-      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+      <label class="flex items-center gap-2 text-base text-slate-700 cursor-pointer">
         <input type="checkbox" id="do-speech-caster-comment" class="field-checkbox">
         <span>運営コメントも読み上げる</span>
       </label>
@@ -307,17 +307,17 @@
 
     <div class="flex flex-wrap items-center gap-3">
       <div class="flex items-center gap-2">
-        <label for="webspeech-select-voice" class="text-xs font-medium text-slate-600">話者</label>
+        <label for="webspeech-select-voice" class="text-base font-medium text-slate-600">話者</label>
         <select id="webspeech-select-voice" class="field-select min-w-[180px]">
         </select>
       </div>
       <div class="flex items-center gap-2">
-        <label for="webspeech-volume" class="text-xs font-medium text-slate-600">ボリューム</label>
+        <label for="webspeech-volume" class="text-base font-medium text-slate-600">ボリューム</label>
         <input id="webspeech-volume" type="number" step="0.1" min="0" max="1" value="1.0"
                class="field-input w-20 text-right tabular-nums" placeholder="ボリューム">
       </div>
       <div class="flex items-center gap-2">
-        <label for="webspeech-speed" class="text-xs font-medium text-slate-600">スピード</label>
+        <label for="webspeech-speed" class="text-base font-medium text-slate-600">スピード</label>
         <input id="webspeech-speed" type="number" step="0.1" min="0" max="10" value="1.0"
                class="field-input w-20 text-right tabular-nums" placeholder="スピード">
       </div>

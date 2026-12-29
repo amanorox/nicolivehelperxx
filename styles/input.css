@@ -4,16 +4,23 @@
 @source "../bg/**/*.{html,js}";
 @source "../libs/ui.js";
 
+html {
+  font-size: 16px;
+}
+
 @layer base {
   html,
   body {
-    font-family: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
-    font-size: 12.5px;
+    font-family: helvetica, arial, 'hiragino kaku gothic pro', meiryo, 'ms pgothic', sans-serif;
     line-height: 1.45;
     color: #0f172a;
     background-color: #f8fafc;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-size: 16px;
   }
 
   * {
@@ -60,15 +67,15 @@
   }
 
   .btn-xs {
-    @apply h-6 px-2 text-[11px] leading-none;
+    @apply h-6 px-2 text-[0.875em] leading-none;
   }
 
   .btn-sm {
-    @apply h-7 px-2.5 text-xs leading-none;
+    @apply h-7 px-2.5 text-[0.875em] leading-none;
   }
 
   .btn-md {
-    @apply h-8 px-3 text-xs leading-none;
+    @apply h-8 px-3 text-[1em] leading-none;
   }
 
   .btn-primary {
@@ -127,13 +134,13 @@
 
   /* ---------------- Form Controls ---------------- */
   .field-input {
-    @apply h-7 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-800
+    @apply h-7 rounded-md border border-slate-200 bg-white px-2.5 text-[1em] text-slate-800
            placeholder:text-slate-400 shadow-2xs transition-colors duration-150
            hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20;
   }
 
   .field-select {
-    @apply h-7 rounded-md border border-slate-200 bg-white pl-2 pr-6 text-xs text-slate-700 font-medium
+    @apply h-7 rounded-md border border-slate-200 bg-white pl-2 pr-6 text-[1em] text-slate-700 font-medium
            shadow-2xs transition-colors duration-150 cursor-pointer
            hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20
            disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed;
@@ -145,7 +152,7 @@
   }
 
   .field-textarea {
-    @apply rounded-md border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800
+    @apply rounded-md border border-slate-200 bg-white px-2.5 py-2 text-[1em] text-slate-800
            placeholder:text-slate-400 shadow-2xs transition-colors duration-150
            hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20;
   }
@@ -162,7 +169,7 @@
 
   .dropdown-menu {
     @apply hidden absolute left-0 top-full mt-1 min-w-[176px] rounded-lg border border-slate-200/90
-           bg-white py-1 shadow-lg shadow-slate-900/10 z-50 text-xs text-slate-700;
+           bg-white py-1 shadow-lg shadow-slate-900/10 z-50 text-[1em] text-slate-700;
   }
 
   .dropdown-menu.open {
@@ -174,7 +181,7 @@
   }
 
   .dropdown-item {
-    @apply flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs text-slate-700 no-underline
+    @apply flex items-center gap-2 w-full px-3 py-1.5 text-left text-[1em] text-slate-700 no-underline
            hover:bg-blue-50 hover:text-blue-700 transition-colors duration-100 cursor-pointer;
   }
 
@@ -205,7 +212,7 @@
   }
 
   .nav-link {
-    @apply relative inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-500
+    @apply relative inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[1em] font-medium text-slate-500
            rounded-t-md border-b-2 border-transparent -mb-px no-underline
            hover:text-slate-800 hover:bg-slate-100/70 transition-colors duration-150 cursor-pointer;
   }
@@ -225,7 +232,7 @@
   /* ---------------- Badges & Pills ---------------- */
   .badge-count {
     @apply inline-flex items-center justify-center min-w-[18px] h-[17px] px-1.5 rounded-full
-           bg-slate-200/80 text-slate-700 text-[10px] font-semibold tabular-nums leading-none;
+           bg-slate-200/80 text-slate-700 text-[8pt] font-semibold tabular-nums leading-none;
   }
 
   .nav-link.active .badge-count {
@@ -234,11 +241,11 @@
 
   .badge-tag {
     @apply inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200/80
-           px-2 py-0.5 text-[10.5px] font-medium text-slate-600 leading-tight mb-1;
+           px-2 py-0.5 text-[8pt] font-medium text-slate-600 leading-tight mb-1;
   }
 
   .status-pill {
-    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[8pt] font-semibold
            border transition-opacity duration-200 leading-tight;
   }
 
@@ -296,7 +303,7 @@
   border: 1px solid #93c5fd !important;
   background: #ffffff !important;
   color: #1e40af !important;
-  font-size: 10px !important;
+  font-size: 8pt !important;
   font-weight: 600 !important;
   line-height: 16px !important;
   text-align: center !important;
@@ -344,7 +351,7 @@
   box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.08) !important;
   padding: 4px !important;
   font-family: inherit !important;
-  font-size: 12px !important;
+  font-size: 9pt !important;
   min-width: 168px !important;
 }
 
