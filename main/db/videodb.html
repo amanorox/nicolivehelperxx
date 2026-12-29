@@ -2,91 +2,105 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <title>動画DB - New NicoLive Helper</title>
 
-  <link rel="stylesheet" href="../../libs/external/bootstrap/bootstrap.css">
   <link rel="stylesheet" href="../../libs/external/jquery-ui-1.12.1/jquery-ui.css">
   <link rel="stylesheet" href="../../libs/external/jquery.contextMenu.css">
+  <link rel="stylesheet" href="../../styles/tailwind.css">
+  <link rel="stylesheet" href="videodb.css">
+
   <script src="../../libs/browser-polyfill.js"></script>
   <script src="../../libs/external/jquery-3.3.1.js"></script>
   <script src="../../libs/external/jquery-ui-1.12.1/jquery-ui.js"></script>
   <script src="../../libs/external/jquery.contextMenu.js"></script>
-  <script src="../../libs/external/popper.js"></script>
-  <script src="../../libs/external/bootstrap/bootstrap.js"></script>
-  <link rel="stylesheet" href="../../libs/external/bootstrap/glyphicons.css">
   <script src="../../libs/external/dexie/dexie.js"></script>
+  <script src="../../libs/ui.js"></script>
 
   <script src="../../libs/utils.js"></script>
   <script src="../../libs/nicoapi.js"></script>
 
-  <link rel="stylesheet" href="videodb.css">
   <script src="initdb.js"></script>
   <script src="videodb.js"></script>
-  <title>動画DB</title>
 </head>
-<body>
+<body class="h-screen overflow-hidden bg-slate-50 text-slate-900">
 
-<div style="display:flex; flex-direction: column; height:100%;">
-  <div class="form-inline">
-    <input id="input-video" class="form-control form-control-sm" type="text" placeholder="動画ID または mylist/xxx..."
-           style="flex:1;">
-    <button id="btn-add-db" class="btn btn-sm btn-outline-primary">追加／更新</button>
-    <button id="btn-abort-db" class="btn btn-sm btn-outline-danger" style="display:none;">中断</button>
-  </div>
-
-  <div id="db-condition">
-  </div>
-
-  <div style="displa:flex;">
-    <select id="display-num">
-      <option value="10">10件</option>
-      <option value="50">50件</option>
-      <option value="100">100件</option>
-      <option value="500">500件</option>
-      <option value="1000">1000件</option>
-      <option value="99999999">すべて</option>
-    </select>
-    <select id="sort-type">
-      <option value="6">タイトル</option>
-      <option value="3">再生時間</option>
-      <option value="0">再生数</option>
-      <option value="1">コメント数</option>
-      <option value="2">マイリスト数</option>
-      <option value="4">投稿日</option>
-    </select>
-    <select id="sort-order">
-      <option value="1">昇順</option>
-      <option value="-1">降順</option>
-      <option value="0">ランダム</option>
-    </select>
-    <button id="btn-search" class="btn -btn-sm btn-outline-primary">検索</button>
-
-    <div class="btn-group" style="margin-right:2px;">
-      <button id="btn-save" class="btn -btn-sm btn-outline-primary">検索条件を保存</button>
-      <button type="button" class="btn btn-outline-primary -btn-sm dropdown-toggle dropdown-toggle-split"
-              data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
-      <div class="dropdown-menu">
-        <a id="btn-remove-saved-search" class="dropdown-item" href="#">
-          <span class="glyphicon glyphicon-trash"></span> 保存した検索条件を削除</a>
-      </div>
+<div class="flex flex-col h-full">
+  <!-- トップ登録バー -->
+  <div class="bg-white border-b border-slate-200 px-3 py-2 flex flex-col gap-2 shrink-0">
+    <div class="flex items-center gap-1.5">
+      <input id="input-video" class="field-input flex-1 min-w-0" type="text"
+             placeholder="動画ID または mylist/xxx を入力してDBへ追加／更新...">
+      <button id="btn-add-db" class="btn btn-sm btn-primary">追加／更新</button>
+      <button id="btn-abort-db" class="btn btn-sm btn-danger" style="display:none;">中断</button>
     </div>
 
-    <select id="saved-search" class="custom-select">
-      <option value="">保存された検索</option>
-    </select>
-    <button id="btn-test" style="display:none;">test</button>
+    <!-- 検索条件ビルダ -->
+    <div id="db-condition" class="flex flex-col gap-1.5">
+    </div>
+
+    <!-- 検索・並び替えコントロール -->
+    <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+      <select id="display-num" class="field-select">
+        <option value="10">10件</option>
+        <option value="50">50件</option>
+        <option value="100">100件</option>
+        <option value="500">500件</option>
+        <option value="1000">1000件</option>
+        <option value="99999999">すべて</option>
+      </select>
+      <select id="sort-type" class="field-select">
+        <option value="6">タイトル</option>
+        <option value="3">再生時間</option>
+        <option value="0">再生数</option>
+        <option value="1">コメント数</option>
+        <option value="2">マイリスト数</option>
+        <option value="4">投稿日</option>
+      </select>
+      <select id="sort-order" class="field-select">
+        <option value="1">昇順</option>
+        <option value="-1">降順</option>
+        <option value="0">ランダム</option>
+      </select>
+      <button id="btn-search" class="btn btn-sm btn-primary">
+        <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        検索
+      </button>
+
+      <div class="btn-group">
+        <button id="btn-save" class="btn btn-sm btn-secondary">検索条件を保存</button>
+        <button type="button" class="btn btn-sm btn-secondary px-1.5"
+                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="保存済み検索メニュー">
+          <svg class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="dropdown-menu">
+          <a id="btn-remove-saved-search" class="dropdown-item dropdown-item-danger" href="#">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            保存した検索条件を削除
+          </a>
+        </div>
+      </div>
+
+      <select id="saved-search" class="field-select flex-1 min-w-[130px]">
+        <option value="">保存された検索</option>
+      </select>
+      <button id="btn-test" style="display:none;">test</button>
+    </div>
   </div>
 
-  <div id="db-result" style="overflow:auto;flex:1; -border: solid 1px blue;">
-    <table id="tbl-result">
+  <!-- 結果テーブル -->
+  <div id="db-result" class="flex-1 min-h-0 overflow-auto bg-white">
+    <table id="tbl-result" class="w-full border-collapse">
     </table>
   </div>
-  <label id="information" style="border-top:1px solid gray;"></label>
+
+  <!-- ステータスフッター -->
+  <label id="information"
+         class="shrink-0 h-7 px-3 flex items-center bg-slate-50 border-t border-slate-200 text-[11px] font-medium text-slate-600 tabular-nums m-0"></label>
 </div>
 
-
 <template id="template-db-cond">
-  <div class="cond-line" style="display:flex;">
-    <select class="search-type">
+  <div class="cond-line flex items-center gap-1.5">
+    <select class="search-type field-select">
       <option value="title">タイトル</option>
       <option value="length_ms">時間(秒)</option>
       <option value="view_counter">再生数</option>
@@ -98,7 +112,7 @@
       <option value="description">詳細</option>
     </select>
 
-    <select class="search-cond">
+    <select class="search-cond field-select">
       <option value="include">含む</option>
       <option value="exclude">含まない</option>
       <option value="greater_than">以上(以後)</option>
@@ -106,24 +120,25 @@
       <option value="less_than">以下(以前)</option>
     </select>
 
-    <input class="search-value" type="text" style="flex:1;">
+    <input class="search-value field-input flex-1 min-w-0" type="text" placeholder="検索値...">
 
-    <button class="btn-add-cond">+</button>
-    <button class="btn-remove-cond">-</button>
+    <button type="button" class="btn-add-cond btn btn-sm btn-secondary w-7 px-0" title="条件を追加">+</button>
+    <button type="button" class="btn-remove-cond btn btn-sm btn-danger-soft w-7 px-0" title="条件を削除">-</button>
   </div>
 </template>
 
 <!-- 動画情報のテンプレート -->
 <template id="template-video-info">
-  <tr class="nico-video-row" draggable="true" style="border-bottom: 1px solid gray;">
-    <td>
-      <a class="open-page" target="_blank" href="">
-        <img class="video-thumbnail" src=""
-             style="width:65px;height:50px;margin-right:8px;"></a>
+  <tr class="nico-video-row border-b border-slate-200/80 hover:bg-slate-50 transition-colors cursor-default" draggable="true">
+    <td class="p-2 w-[82px] align-top">
+      <a class="open-page block" target="_blank" href="">
+        <img class="video-thumbnail rounded-md object-cover border border-slate-200 shadow-2xs" src="" alt=""
+             style="width:65px;height:50px;">
+      </a>
     </td>
-    <td>
-      <div class="custom-control-description video-title"></div>
-      <span class="video-details"></span>
+    <td class="py-2 pr-3 align-top">
+      <div class="video-title text-xs font-semibold text-slate-800 leading-snug"></div>
+      <span class="video-details block text-[11px] text-slate-500 tabular-nums mt-0.5 leading-relaxed"></span>
     </td>
   </tr>
 </template>

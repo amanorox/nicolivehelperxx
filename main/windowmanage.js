@@ -77,10 +77,9 @@ window.addEventListener( 'load', async ( ev ) =>{
 
     let active_tab = localStorage.getItem( 'active_tab' ) || '#tab-request';
     console.log( `Active tab: ${active_tab}` );
-    $( `header a[href="${active_tab}"]` ).tab( 'show' );
-
-    // アクティブタブを設定
-    $( `a[data-toggle="tab"][href="${active_tab}"]` ).addClass( 'active' );
+    if( window.UI && typeof window.UI.showTab === 'function' ){
+        window.UI.showTab( active_tab );
+    }
 } );
 
 window.addEventListener( 'unload', ( ev ) =>{
