@@ -208,11 +208,11 @@ html {
 
   /* ---------------- Tabs ---------------- */
   .nav-tabs {
-    @apply flex items-center gap-0.5 px-2 pt-1 bg-slate-50/90 border-b border-slate-200 select-none;
+    @apply flex items-center gap-0.5 px-2 pt-0 bg-slate-50/90 border-b border-slate-200 select-none;
   }
 
   .nav-link {
-    @apply relative inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[1em] font-medium text-slate-500
+    @apply relative inline-flex items-center gap-1 px-2 py-0.5 text-[1em] leading-tight font-medium text-slate-500
            rounded-t-md border-b-2 border-transparent -mb-px no-underline
            hover:text-slate-800 hover:bg-slate-100/70 transition-colors duration-150 cursor-pointer;
   }
