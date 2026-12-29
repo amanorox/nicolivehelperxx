@@ -1,8 +1,8 @@
 @import "tailwindcss";
-@source "../main/**/*.{html,js}";
-@source "../options/**/*.{html,js}";
-@source "../bg/**/*.{html,js}";
-@source "../libs/ui.js";
+@source "../main/**/*.{html,ts,tsx}";
+@source "../options/**/*.{html,ts,tsx}";
+@source "../bg/**/*.{html,ts,tsx}";
+@source "../libs/**/*.{ts,tsx}";
 
 html {
   font-size: 16px;
@@ -282,101 +282,3 @@ html {
   }
 }
 
-/* ---------------- jQuery UI Slider Light Theme Overrides ---------------- */
-.ui-slider.ui-widget-content {
-  border: 1px solid #cbd5e1 !important;
-  background: #e2e8f0 !important;
-  border-radius: 9999px !important;
-}
-
-#volume-slider.ui-slider-horizontal {
-  height: 6px !important;
-  margin-top: 0 !important;
-}
-
-#volume-slider .ui-slider-handle {
-  width: 26px !important;
-  height: 18px !important;
-  top: -7px !important;
-  margin-left: -13px !important;
-  border-radius: 9999px !important;
-  border: 1px solid #93c5fd !important;
-  background: #ffffff !important;
-  color: #1e40af !important;
-  font-size: 8pt !important;
-  font-weight: 600 !important;
-  line-height: 16px !important;
-  text-align: center !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14) !important;
-  cursor: pointer !important;
-  outline: none !important;
-}
-
-#volume-slider .ui-slider-handle:hover,
-#volume-slider .ui-slider-handle.ui-state-focus {
-  border-color: #3b82f6 !important;
-  background: #eff6ff !important;
-}
-
-#slider-microphone-volume.ui-slider-vertical {
-  width: 8px !important;
-  padding: 0 !important;
-  background: #e2e8f0 !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 9999px !important;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
-}
-
-#slider-microphone-volume .ui-slider-range {
-  background: #2563eb !important;
-  border-radius: 9999px !important;
-}
-
-#slider-microphone-volume .ui-slider-handle {
-  width: 16px !important;
-  height: 16px !important;
-  left: -5px !important;
-  border-radius: 9999px !important;
-  border: 2px solid #2563eb !important;
-  background: #ffffff !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2) !important;
-  cursor: pointer !important;
-}
-
-/* ---------------- jQuery Context Menu Light Theme Overrides ---------------- */
-.context-menu-list {
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 8px !important;
-  background: #ffffff !important;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.08) !important;
-  padding: 4px !important;
-  font-family: inherit !important;
-  font-size: 9pt !important;
-  min-width: 168px !important;
-}
-
-.context-menu-item {
-  border-radius: 5px !important;
-  padding: 5px 24px 5px 10px !important;
-  color: #334155 !important;
-  background: transparent !important;
-}
-
-.context-menu-item.context-menu-hover {
-  background: #eff6ff !important;
-  color: #1d4ed8 !important;
-}
-
-.context-menu-separator {
-  margin: 4px 0 !important;
-  border-bottom: 1px solid #f1f5f9 !important;
-}
-
-.context-menu-submenu:after {
-  border-color: transparent transparent transparent #94a3b8 !important;
-}
-
-.context-menu-list .context-menu-list {
-  max-height: 240px;
-  overflow-y: auto;
-}

@@ -3,87 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <title>マイリストマネージャー - New NicoLive Helper</title>
-
-  <link rel="stylesheet" href="../../libs/external/jquery-ui-1.12.1/jquery-ui.css">
-  <link rel="stylesheet" href="../../libs/external/jquery.contextMenu.css">
-  <link rel="stylesheet" href="../../styles/tailwind.css">
-  <link rel="stylesheet" href="../main.css">
-  <link rel="stylesheet" href="mylistmanager.css">
-
-  <script src="../../libs/browser-polyfill.js"></script>
-  <script src="../../libs/external/jquery-3.3.1.js"></script>
-  <script src="../../libs/external/jquery-ui-1.12.1/jquery-ui.js"></script>
-  <script src="../../libs/external/jquery.contextMenu.js"></script>
-  <script src="../../libs/ui.js"></script>
-
-  <script src="../../libs/utils.js"></script>
-  <script src="../../libs/nicoapi.js"></script>
-  <script src="mylistmanager.js"></script>
 </head>
-<body class="h-screen overflow-hidden bg-slate-50 text-slate-900 flex flex-col">
-
-<div class="flex flex-1 min-h-0">
-  <!-- 左ペイン：マイリスト一覧 -->
-  <div class="left-pane w-52 shrink-0 bg-slate-50 border-r border-slate-200 flex flex-col p-2">
-    <div class="text-[9pt] font-semibold tracking-wide text-slate-400 uppercase px-1.5 pb-1.5">マイリスト</div>
-    <select id="mylist" size="26"
-            class="flex-1 w-full rounded-lg border border-slate-200 bg-white p-1 text-[9pt] text-slate-700 shadow-2xs focus:outline-none focus:border-blue-400">
-    </select>
-  </div>
-
-  <!-- 右ペイン：動画一覧 -->
-  <div class="content flex-1 min-w-0 flex flex-col bg-white">
-    <div class="right-pane flex-1 min-h-0 flex flex-col">
-      <div class="right-menu flex items-center justify-between gap-2 px-3 py-2 bg-white border-b border-slate-200 shrink-0">
-        <select id="select-sort-order" class="field-select" disabled>
-          <option value="1">登録が新しい順</option>
-          <option value="0">登録が古い順</option>
-          <option value="4">タイトル昇順</option>
-          <option value="5">タイトル降順</option>
-          <option value="2">マイリストコメント昇順</option>
-          <option value="3">マイリストコメント降順</option>
-          <option value="6">投稿が新しい順</option>
-          <option value="7">投稿が古い順</option>
-          <option value="8">再生が多い順</option>
-          <option value="9">再生が少ない順</option>
-          <option value="10">コメントが新しい順</option>
-          <option value="11">コメントが古い順</option>
-          <option value="12">コメントが多い順</option>
-          <option value="13">コメントが少ない順</option>
-          <option value="14">マイリスト登録が多い順</option>
-          <option value="15">マイリスト登録が少ない順</option>
-          <option value="17">時間が短い順</option>
-        </select>
-        <span id="mylist-num" class="text-[9pt] font-semibold text-slate-600 bg-slate-100 rounded-full px-2.5 py-0.5 tabular-nums">0 件</span>
-      </div>
-      <div id="videolist" class="flex-1 min-h-0 overflow-auto">
-        <table id="folder-item-listbox" class="w-full border-collapse">
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- フッター -->
-<div class="footer shrink-0 h-7 px-3 flex items-center bg-slate-50 border-t border-slate-200 text-[9pt] text-slate-600">
-  <span id="message">フッター</span>
-</div>
-
-<!-- 動画情報のテンプレート -->
-<template id="template-video-info">
-  <tr class="nico-video-row border-b border-slate-200/80 hover:bg-slate-50 transition-colors cursor-default" draggable="true">
-    <td class="p-2 w-[82px] align-top">
-      <a class="open-page block" target="_blank" href="">
-        <img class="video-thumbnail rounded-md object-cover border border-slate-200 shadow-2xs" src="" alt=""
-             style="width:65px;height:50px;margin-right:8px;">
-      </a>
-    </td>
-    <td class="py-2 pr-3 align-top">
-      <div class="video-title text-[9pt] font-semibold text-slate-800 leading-snug"></div>
-      <span class="video-details block text-[9pt] text-slate-500 tabular-nums mt-0.5 leading-relaxed"></span>
-    </td>
-  </tr>
-</template>
-
+<body class="h-screen overflow-hidden bg-slate-50 text-slate-900">
+  <div id="root" class="h-full"></div>
+  <script type="module" src="./mylistmanager.tsx"></script>
 </body>
 </html>

@@ -3,41 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <title>連続コメント - New NicoLive Helper</title>
-
-  <link rel="stylesheet" href="../../styles/tailwind.css">
-
-  <script src="../../libs/external/jquery-3.3.1.js"></script>
-  <script src="../../libs/external/dexie/dexie.js"></script>
-
-  <script src="ccdb.js"></script>
-  <script src="continuouscomment.js"></script>
 </head>
-<body class="text-[9pt] h-screen overflow-hidden bg-slate-50 text-slate-900 p-3 flex flex-col gap-2.5">
-  <button id="btn-cc-send" type="button" class="btn btn-md btn-primary w-full shrink-0 shadow-xs">
-    <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-    1行送信
-  </button>
-
-  <div class="flex items-center gap-2 shrink-0">
-    <label for="multiline-command" class="text-[9pt] font-medium text-slate-600 shrink-0">コマンド</label>
-    <input id="multiline-command" type="text" class="field-input flex-1 min-w-0" placeholder="コマンド (例: cyan big)">
-  </div>
-
-  <div class="flex-1 min-h-0 flex flex-col">
-    <textarea id="multiline-comment"
-              class="field-textarea flex-1 w-full resize-none leading-relaxed"
-              placeholder="テキストを入力、または .txt ファイルをドロップ..."></textarea>
-  </div>
-
-  <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
-    <button id="save-text" type="button" class="btn btn-sm btn-secondary shrink-0">名前を付けて登録</button>
-    <select id="sel-file" class="field-select flex-1 min-w-0">
-      <option value="">---</option>
-    </select>
-    <button id="remove-file" type="button" title="削除"
-            class="btn btn-sm btn-danger-soft w-7 px-0 shrink-0">
-      <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-    </button>
-  </div>
+<body class="text-[9pt] h-screen overflow-hidden bg-slate-50 text-slate-900">
+  <div id="root" class="h-full"></div>
+  <script type="module" src="./continuouscomment.tsx"></script>
 </body>
 </html>

@@ -1,18 +1,47 @@
 {
   "name": "nicolivehelperxx",
-  "version": "0.28.0",
+  "version": "0.28.1",
   "private": true,
+  "type": "module",
   "description": "ニコニコ生放送（リクエスト放送）をサポートするブラウザ拡張機能です。",
   "scripts": {
-    "build:css": "tailwindcss -i ./styles/input.css -o ./styles/tailwind.css --minify",
-    "watch:css": "tailwindcss -i ./styles/input.css -o ./styles/tailwind.css --watch"
+    "build": "vite build --config vite.config.chrome.ts",
+    "build:chrome": "vite build --config vite.config.chrome.ts",
+    "build:firefox": "vite build --config vite.config.firefox.ts",
+    "build:all": "npm run build:chrome && npm run build:firefox",
+    "dev": "nodemon --config nodemon.chrome.json",
+    "dev:chrome": "nodemon --config nodemon.chrome.json",
+    "dev:firefox": "nodemon --config nodemon.firefox.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/amanorox/nicolivehelperxx.git"
   },
+  "dependencies": {
+    "dexie": "^4.0.11",
+    "protobufjs": "^7.4.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "webextension-polyfill": "^0.12.0"
+  },
   "devDependencies": {
-    "@tailwindcss/cli": "^4.1.0",
-    "tailwindcss": "^4.1.0"
+    "@crxjs/vite-plugin": "^2.0.3",
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/chrome": "^0.1.11",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@types/webextension-polyfill": "^0.12.3",
+    "@vitejs/plugin-react": "^4.7.0",
+    "jsdom": "^26.1.0",
+    "nodemon": "^3.1.10",
+    "tailwindcss": "^4.1.16",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.2.4"
   }
 }

@@ -3,49 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <title>New NicoLive Helper Chatbot Settings</title>
-
-  <link rel="stylesheet" href="../libs/external/tabulator/tabulator.css">
-  <link rel="stylesheet" href="../styles/tailwind.css">
-  <link rel="stylesheet" href="options.css">
-
-  <script src="../libs/browser-polyfill.js"></script>
-  <script src="../libs/external/jquery-3.3.1.js"></script>
-  <script src="../libs/external/tabulator/tabulator.js"></script>
-
-  <script src="../libs/utils.js"></script>
-
-  <script src="../main/config.js"></script>
-  <script src="chatbot_settings.js"></script>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
-
-<div class="sticky top-0 z-20 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 py-2.5">
-  <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5">
-      <img src="../icons/icon-32.png" alt="" class="w-6 h-6 rounded-md">
-      <div>
-        <h1 class="text-lg font-bold text-slate-900 leading-tight">NicoLive Helper チャットボット設定</h1>
-        <p class="text-sm text-slate-500">指定のキーワードを含んだコメントを受信すると自動で運営コメントを返します。</p>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <button id="btn-add" type="button" class="btn btn-md btn-secondary">
-        <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        行を追加
-      </button>
-      <button id="btn-save-config" type="button" class="btn btn-md btn-primary shadow-xs">
-        <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        設定を保存
-      </button>
-    </div>
-  </div>
-</div>
-
-<div class="max-w-4xl mx-auto p-4">
-  <div class="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-3">
-    <div id="opt-chatbot-table"></div>
-  </div>
-</div>
-
+  <div id="root"></div>
+  <script type="module" src="./chatbot_settings.tsx"></script>
 </body>
 </html>

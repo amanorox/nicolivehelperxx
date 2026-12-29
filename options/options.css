@@ -1,38 +1,3 @@
 .label {
     width: 17em;
 }
-
-/* Tabulator light theme polish */
-.tabulator {
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 0.75rem !important;
-    background-color: #ffffff !important;
-    font-size: 14px !important;
-    overflow: hidden;
-}
-
-.tabulator .tabulator-header {
-    background-color: #f8fafc !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-    color: #475569 !important;
-    font-weight: 600 !important;
-}
-
-.tabulator .tabulator-header .tabulator-col {
-    background-color: #f8fafc !important;
-    border-right: 1px solid #f1f5f9 !important;
-}
-
-.tabulator-row {
-    background-color: #ffffff !important;
-    border-bottom: 1px solid #f1f5f9 !important;
-    color: #0f172a !important;
-}
-
-.tabulator-row.tabulator-row-even {
-    background-color: #f8fafc !important;
-}
-
-.tabulator-row.tabulator-selectable:hover {
-    background-color: #eff6ff !important;
-}

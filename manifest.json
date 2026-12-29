@@ -2,15 +2,6 @@
   "manifest_version": 3,
   "name": "New NicoLive Helper",
   "version": "0.28.1",
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "nicolivehelperxx@miku39.jp",
-      "strict_min_version": "115.0",
-      "data_collection_permissions": {
-        "required": ["none"]
-      }
-    }
-  },
   "description": "New NicoLive Helper",
   "homepage_url": "https://github.com/amanorox/nicolivehelperxx",
   "icons": {
@@ -36,8 +27,7 @@
         "*://live2.nicovideo.jp/watch/*"
       ],
       "js": [
-        "libs/browser-polyfill.js",
-        "content_scripts/nicolivehelperx.js"
+        "content_scripts/nicolivehelperx.ts"
       ],
       "run_at": "document_end"
     },
@@ -46,8 +36,7 @@
         "https://live2.nicovideo.jp/create*"
       ],
       "js": [
-        "libs/browser-polyfill.js",
-        "content_scripts/autocreate.js"
+        "content_scripts/autocreate.ts"
       ],
       "run_at": "document_end"
     },
@@ -58,9 +47,7 @@
         "*://www.nicovideo.jp/ranking*"
       ],
       "js": [
-        "libs/browser-polyfill.js",
-        "libs/utils.js",
-        "content_scripts/nicovideosearch.js"
+        "content_scripts/nicovideosearch.ts"
       ],
       "run_at": "document_end"
     },
@@ -69,9 +56,7 @@
         "http://www2.jasrac.or.jp/eJwid/main.jsp*"
       ],
       "js": [
-        "libs/browser-polyfill.js",
-        "libs/utils.js",
-        "content_scripts/jwidsearch.js"
+        "content_scripts/jwidsearch.ts"
       ],
       "run_at": "document_end"
     }
@@ -84,14 +69,6 @@
       "96": "icons/icon-96.png"
     },
     "default_title": "New NicoLive Helper"
-  },
-  "background": {
-    "service_worker": "bg/background.js",
-    "scripts": [
-      "libs/browser-polyfill.js",
-      "libs/utils.js",
-      "bg/background.js"
-    ]
   },
   "options_ui": {
     "page": "options/options.html"

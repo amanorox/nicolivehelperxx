@@ -1,0 +1,25 @@
+{
+  "env": {
+    "__DEV__": "true"
+  },
+  "watch": [
+    "bg",
+    "content_scripts",
+    "libs",
+    "main",
+    "options",
+    "styles",
+    "vite.config.base.ts",
+    "vite.config.firefox.ts",
+    "manifest.json",
+    "manifest.dev.json"
+  ],
+  "ext": "tsx,css,html,ts,json",
+  "ignore": [
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "dist_chrome/**",
+    "dist_firefox/**"
+  ],
+  "exec": "vite build --config vite.config.firefox.ts --mode development"
+}
