@@ -23,6 +23,7 @@ vi.mock('webextension-polyfill', () => ({
 import { getUserColorOption, NicoLiveComment } from '../main/comment';
 import { CommentTab } from '../main/components/CommentTab';
 import { Comment } from '../main/datastruct';
+import { NicoLiveRequest } from '../main/request';
 import { UserManage } from '../main/usermanage';
 
 describe('UserManage color selection and CommentTab reflection', () => {
@@ -32,6 +33,7 @@ describe('UserManage color selection and CommentTab reflection', () => {
     NicoLiveComment.colormap = {};
     NicoLiveComment.namemap = {};
     NicoLiveComment.reflectionmap = {};
+    NicoLiveRequest.counter = {};
   });
 
   it('allows setting color for a kotehan-only user and notifies comment listeners', () => {
@@ -104,5 +106,28 @@ describe('UserManage color selection and CommentTab reflection', () => {
     expect(html).toContain(`background-color:${cyanOpt.commentBg}`);
     expect(html).toContain(`border-left:3px solid ${cyanOpt.accent}`);
     expect(html).toContain('class="color_caster"');
+  });
+
+  it('removes user completely from UserManage when removeUser is called', () => {
+    const userId = '12345';
+    NicoLiveRequest.counter[userId] = 3;
+    NicoLiveComment.setKotehan(userId, 'テスト太郎');
+    UserManage.changeReflectionColor(userId, 'red');
+    NicoLiveComment.addReflection(userId, '★テスト', 1, 'red');
+
+    expect(UserManage.collectUser()).toContain(userId);
+
+    const listener = vi.fn();
+    const unsub = UserManage.subscribe(listener);
+
+    UserManage.removeUser(userId);
+
+    expect(NicoLiveRequest.counter[userId]).toBeUndefined();
+    expect(NicoLiveComment.reflectionmap[userId]).toBeUndefined();
+    expect(NicoLiveComment.namemap[userId]).toBeUndefined();
+    expect(UserManage.collectUser()).not.toContain(userId);
+    expect(listener).toHaveBeenCalled();
+
+    unsub();
   });
 });

@@ -259,7 +259,7 @@ export const NicoLiveComment = {
         ...(prevColor ? { color: prevColor } : {}),
       };
     } else {
-      this.namemap[user_id] = {};
+      delete this.namemap[user_id];
     }
     console.log(`Kotehan(${user_id})=${resolvedName}`);
 
