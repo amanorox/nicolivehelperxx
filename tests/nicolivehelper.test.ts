@@ -38,6 +38,35 @@ describe('protobuf schema bridge', () => {
     expect(typeof ChunkedEntry.decodeDelimited).toBe('function');
     expect(ProtobufReader).toBeDefined();
   });
+
+  it('decodes delimited ChunkedEntry and ChunkedMessage via ProtobufReader', () => {
+    const entryCodec = ChunkedEntry as unknown as {
+      encodeDelimited(msg: Record<string, unknown>): { finish(): Uint8Array };
+    };
+    const encodedEntry = entryCodec
+      .encodeDelimited({
+        segment: { uri: 'https://mpn.live.nicovideo.jp/api/view/v4/test' },
+      })
+      .finish();
+    const entryReader = new ProtobufReader(encodedEntry);
+    const decodedEntry = ChunkedEntry.decodeDelimited(entryReader);
+    expect(decodedEntry.segment?.uri).toBe('https://mpn.live.nicovideo.jp/api/view/v4/test');
+
+    const msgCodec = ChunkedMessage as unknown as {
+      encodeDelimited(msg: Record<string, unknown>): { finish(): Uint8Array };
+    };
+    const encodedMsg = msgCodec
+      .encodeDelimited({
+        meta: { id: 'msg-1', at: { seconds: 1798635471, nanos: 0 } },
+        message: { chat: { content: 'テストコメント', name: 'tester', no: 42 } },
+      })
+      .finish();
+    const msgReader = new ProtobufReader(encodedMsg);
+    const decodedMsg = ChunkedMessage.decodeDelimited(msgReader);
+    expect(decodedMsg.meta?.id).toBe('msg-1');
+    expect(decodedMsg.message?.chat?.content).toBe('テストコメント');
+    expect(decodedMsg.message?.chat?.no).toBe(42);
+  });
 });
 
 describe('main/nicolivehelper core logic', () => {
