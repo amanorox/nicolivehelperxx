@@ -1,24 +1,11 @@
 import React, { useState } from 'react';
-import { NicoLiveComment } from '../comment';
+import { getUserColorOption, NicoLiveComment, USER_COLOR_OPTIONS } from '../comment';
 import { NicoLiveRequest } from '../request';
 import { UserManage } from '../usermanage';
 
 interface UserManageTabProps {
   active: boolean;
 }
-
-const REFLECTION_COLORS = [
-  { value: 'white', bg: 'white' },
-  { value: 'red', bg: 'red' },
-  { value: 'green', bg: 'green' },
-  { value: 'blue', bg: 'blue' },
-  { value: 'cyan', bg: 'cyan' },
-  { value: 'yellow', bg: 'yellow' },
-  { value: 'purple', bg: 'purple' },
-  { value: 'pink', bg: 'pink' },
-  { value: 'orange', bg: 'orange' },
-  { value: 'niconicowhite', bg: '#cc9' },
-];
 
 export const UserManageTab: React.FC<UserManageTabProps> = ({ active }) => {
   const [newUserId, setNewUserId] = useState('');
@@ -119,9 +106,9 @@ export const UserManageTab: React.FC<UserManageTabProps> = ({ active }) => {
                 const kotehan = NicoLiveComment.namemap[user]?.name || '';
                 const reqCount = NicoLiveRequest.counter[user] || 0;
                 const reflectionType = String(NicoLiveComment.reflectionmap[user]?.type ?? 0);
-                const reflectionColor = NicoLiveComment.reflectionmap[user]?.color || 'cyan';
+                const reflectionColor = NicoLiveComment.getUserColor(user);
                 const displayName = NicoLiveComment.reflectionmap[user]?.name || '';
-                const colorBg = reflectionColor === 'niconicowhite' ? '#cc9' : reflectionColor;
+                const colorOption = getUserColorOption(reflectionColor);
 
                 const isEditingKotehan =
                   editing?.userId === user && editing.field === 'kotehan';
@@ -178,18 +165,18 @@ export const UserManageTab: React.FC<UserManageTabProps> = ({ active }) => {
                     </td>
                     <td className="px-2 py-1">
                       <select
-                        className="um-reflection_color h-6 rounded border border-slate-200 px-1 text-[9pt] w-16"
-                        style={{ backgroundColor: colorBg }}
+                        className="um-reflection_color h-6 rounded border border-slate-200 px-1 text-[9pt] w-20"
+                        style={{ backgroundColor: colorOption.bg, color: colorOption.text }}
                         value={reflectionColor}
                         onChange={(ev) => UserManage.changeReflectionColor(user, ev.target.value)}
                       >
-                        {REFLECTION_COLORS.map((c) => (
+                        {USER_COLOR_OPTIONS.map((c) => (
                           <option
-                            key={c.value}
-                            style={{ backgroundColor: c.bg }}
+                            key={c.value || 'auto'}
+                            style={{ backgroundColor: c.bg, color: c.text }}
                             value={c.value}
                           >
-                            {c.value}
+                            {c.label}
                           </option>
                         ))}
                       </select>

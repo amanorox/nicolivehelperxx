@@ -35,6 +35,103 @@ import { UserManage } from './usermanage';
 
 type Listener = () => void;
 
+export interface UserColorOption {
+  value: string;
+  label: string;
+  bg: string;
+  text: string;
+  commentBg?: string;
+  accent?: string;
+}
+
+export const USER_COLOR_OPTIONS: readonly UserColorOption[] = [
+  { value: '', label: '自動', bg: '#ffffff', text: '#334155' },
+  {
+    value: 'white',
+    label: 'white',
+    bg: '#ffffff',
+    text: '#0f172a',
+    commentBg: '#ffffff',
+    accent: '#cbd5e1',
+  },
+  {
+    value: 'red',
+    label: 'red',
+    bg: '#ff0000',
+    text: '#ffffff',
+    commentBg: '#ffe4e6',
+    accent: '#ef4444',
+  },
+  {
+    value: 'green',
+    label: 'green',
+    bg: '#008000',
+    text: '#ffffff',
+    commentBg: '#dcfce7',
+    accent: '#22c55e',
+  },
+  {
+    value: 'blue',
+    label: 'blue',
+    bg: '#0000ff',
+    text: '#ffffff',
+    commentBg: '#dbeafe',
+    accent: '#3b82f6',
+  },
+  {
+    value: 'cyan',
+    label: 'cyan',
+    bg: '#00ffff',
+    text: '#0f172a',
+    commentBg: '#cffafe',
+    accent: '#06b6d4',
+  },
+  {
+    value: 'yellow',
+    label: 'yellow',
+    bg: '#ffff00',
+    text: '#0f172a',
+    commentBg: '#fef9c3',
+    accent: '#eab308',
+  },
+  {
+    value: 'purple',
+    label: 'purple',
+    bg: '#800080',
+    text: '#ffffff',
+    commentBg: '#f3e8ff',
+    accent: '#a855f7',
+  },
+  {
+    value: 'pink',
+    label: 'pink',
+    bg: '#ffc0cb',
+    text: '#0f172a',
+    commentBg: '#fce7f3',
+    accent: '#ec4899',
+  },
+  {
+    value: 'orange',
+    label: 'orange',
+    bg: '#ffa500',
+    text: '#0f172a',
+    commentBg: '#ffedd5',
+    accent: '#f97316',
+  },
+  {
+    value: 'niconicowhite',
+    label: 'niconicowhite',
+    bg: '#cccc99',
+    text: '#0f172a',
+    commentBg: '#f3f3dc',
+    accent: '#a8a868',
+  },
+];
+
+export function getUserColorOption(color: string): UserColorOption {
+  return USER_COLOR_OPTIONS.find((opt) => opt.value === color) ?? USER_COLOR_OPTIONS[0];
+}
+
 export interface DisplayedComment extends Comment {
   _uid: number;
   rowClassName: string;
@@ -85,20 +182,37 @@ export const NicoLiveComment = {
     type: string | number,
     color?: string
   ): void {
-    console.log(`${user_id}をリフレクション登録 type=${type} color=${color}`);
+    const resolvedColor =
+      color !== undefined
+        ? color
+        : (this.reflectionmap[user_id]?.color ?? this.namemap[user_id]?.color ?? '');
+    console.log(`${user_id}をリフレクション登録 type=${type} color=${resolvedColor}`);
     this.reflectionmap[user_id] = {
       user_id,
       name,
       type,
-      color,
+      color: resolvedColor,
     };
+    if (this.namemap[user_id]) {
+      this.namemap[user_id].color = resolvedColor || undefined;
+    }
+    this.emit();
     UserManage.createTable();
   },
 
   removeReflection: function (user_id: string): void {
     console.log(`${user_id}をリフレクション解除しました`);
     delete this.reflectionmap[user_id];
+    this.emit();
     UserManage.createTable();
+  },
+
+  /**
+   * 指定ユーザーの表示色（視聴者管理で設定した色）を返す.
+   * 未設定の場合は空文字を返す.
+   */
+  getUserColor: function (user_id: string): string {
+    return this.reflectionmap[user_id]?.color || this.namemap[user_id]?.color || '';
   },
 
   /**
@@ -138,9 +252,11 @@ export const NicoLiveComment = {
     const resolvedName = !name ? user_id : name;
 
     if (resolvedName !== user_id) {
+      const prevColor = this.namemap[user_id]?.color || this.reflectionmap[user_id]?.color;
       this.namemap[user_id] = {
         name: resolvedName,
         time: GetCurrentTime(),
+        ...(prevColor ? { color: prevColor } : {}),
       };
     } else {
       this.namemap[user_id] = {};

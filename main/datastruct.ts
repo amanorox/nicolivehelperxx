@@ -101,6 +101,7 @@ export interface UserReflection {
 export interface KotehanEntry {
   name?: string;
   time?: number;
+  color?: string;
 }
 
 export interface ColorMapEntry {

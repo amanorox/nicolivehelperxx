@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import type { ContextMenuState } from '../../libs/components/ContextMenu';
 import { GetDateTimeString } from '../../libs/utils';
-import { NicoLiveComment, type DisplayedComment } from '../comment';
+import { getUserColorOption, NicoLiveComment, type DisplayedComment } from '../comment';
 import { NicoLiveHelper } from '../nicolivehelper';
 import type { ThumbnailPreviewState } from './ThumbnailPreview';
 
@@ -187,18 +187,34 @@ export const CommentTab: React.FC<CommentTabProps> = ({
                   NicoLiveComment.getKotehan(comment.user_id) ||
                   comment.user_id;
                 const ngColor = getNgScoreColor(comment.score);
+                const isCasterComment =
+                  comment.premium === 2 || comment.premium === 3 || comment.premium === 7;
+                const userColor = isCasterComment
+                  ? ''
+                  : NicoLiveComment.getUserColor(comment.user_id);
+                const userColorOption = userColor ? getUserColorOption(userColor) : undefined;
+                const rowClassName = userColorOption?.commentBg ? '' : comment.rowClassName;
+                const rowBgColor = userColorOption?.commentBg ?? comment.rowBgColor;
 
                 return (
                   <tr
                     key={comment._uid}
                     ref={idx === 0 ? firstRowRef : undefined}
-                    className={comment.rowClassName}
+                    className={rowClassName}
                     style={{
                       color: ngColor,
-                      backgroundColor: comment.rowBgColor,
+                      backgroundColor: rowBgColor,
                     }}
                   >
-                    <td>{comment.no}</td>
+                    <td
+                      style={
+                        userColorOption?.accent
+                          ? { borderLeft: `3px solid ${userColorOption.accent}` }
+                          : undefined
+                      }
+                    >
+                      {comment.no}
+                    </td>
                     <td className={comment.yourpost ? 'nico_yourpost' : undefined}>
                       <span
                         className="comment_username cursor-default"

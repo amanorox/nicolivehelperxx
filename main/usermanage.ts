@@ -111,8 +111,19 @@ export const UserManage = {
     const reflection = NicoLiveComment.reflectionmap[user_id];
     if (reflection) {
       reflection.color = color;
+    } else {
+      NicoLiveComment.reflectionmap[user_id] = {
+        user_id,
+        name: '',
+        type: 0,
+        color,
+      };
+    }
+    if (NicoLiveComment.namemap[user_id]) {
+      NicoLiveComment.namemap[user_id].color = color || undefined;
     }
     this.createTable();
+    NicoLiveComment.emit();
   },
 
   updateDisplayName: function (user_id: string, val: string): void {
@@ -123,7 +134,7 @@ export const UserManage = {
         user_id,
         name: val,
         type: 0,
-        color: 'cyan',
+        color: NicoLiveComment.getUserColor(user_id),
       };
     }
     this.createTable();
