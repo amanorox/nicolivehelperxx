@@ -67,22 +67,24 @@ export const NicoLiveMylist = {
    */
   addDeflistExec: async function (
     video_id: string,
-    item_id: string,
-    token: string,
     additional_msg: string
   ): Promise<void> {
-    const result = await NicoApi.addDeflist(item_id, token, additional_msg);
-    if (!result.ok) return;
-    const data = JSON.parse(result.text);
-    switch (data.status) {
-      case 'ok':
+    const result = await NicoApi.addDeflist(video_id, additional_msg);
+    if (!result.ok) {
+      NicoLiveHelper.showAlert('あとで見るに追加に失敗しました');
+      return;
+    }
+    try {
+      const data = JSON.parse(result.text);
+      if (data.meta?.status === 200 || data.status === 'ok') {
         NicoLiveHelper.showAlert(`${video_id}を"あとで見る"しました`);
-        break;
-      case 'fail':
-        NicoLiveHelper.showAlert(data.error.description);
-        break;
-      default:
-        break;
+      } else {
+        NicoLiveHelper.showAlert(
+          data.error?.description || data.meta?.message || 'あとで見るに追加に失敗しました'
+        );
+      }
+    } catch {
+      NicoLiveHelper.showAlert(`${video_id}を"あとで見る"しました`);
     }
   },
 
@@ -91,22 +93,7 @@ export const NicoLiveMylist = {
    */
   addDeflist: async function (video_id: string, additional_msg: string): Promise<void> {
     if (!video_id) return;
-    const result = await NicoApi.getMylistToken(video_id);
-    if (!result.ok) return;
-    try {
-      let tokenMatch = result.text.match(/NicoAPI\.token\s*=\s*"(.*)";/);
-      if (!tokenMatch) {
-        tokenMatch = result.text.match(/NicoAPI\.token\s*=\s*'(.*)';/);
-      }
-      const itemIdMatch = result.text.match(/item_id"\s*value="(.*)">/);
-      if (!tokenMatch || !itemIdMatch) {
-        throw new Error('Token or item_id not found');
-      }
-      await NicoLiveMylist.addDeflistExec(video_id, itemIdMatch[1], tokenMatch[1], additional_msg);
-    } catch (x) {
-      console.log(x);
-      NicoLiveHelper.showAlert('あとで見るに追加に失敗しました');
-    }
+    await NicoLiveMylist.addDeflistExec(video_id, additional_msg);
   },
 
   /**

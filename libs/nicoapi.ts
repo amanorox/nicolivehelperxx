@@ -165,18 +165,18 @@ export const NicoApi = {
   },
 
   addDeflist: async function (
-    item_id: string,
-    token: string,
+    watch_id: string,
     additional_msg: string
   ): Promise<NicoApiResult> {
-    const url = this.base_uri + 'api/deflist/add';
+    const url = 'https://nvapi.nicovideo.jp/v1/users/me/watch-later';
     const reqstr = [
-      'item_id=' + encodeURIComponent(item_id),
-      'description=' + encodeURIComponent(additional_msg),
-      'token=' + encodeURIComponent(token),
-      'item_type=0',
+      'watchId=' + encodeURIComponent(watch_id),
+      'memo=' + encodeURIComponent(additional_msg),
     ];
-    return this.callApi(url, reqstr);
+    return this.callApi(url, reqstr, {
+      ...this.nicoapi_header,
+      'X-Request-With': 'https://www.nicovideo.jp',
+    });
   },
 
   addMylist: async function (
