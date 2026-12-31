@@ -24,6 +24,7 @@ import {
   NicoLiveHelper,
   calcBackoffTime,
   extractVideoInfo,
+  getPullNotificationText,
   getPName,
   isPName,
   pname_whitelist,
@@ -70,6 +71,35 @@ describe('protobuf schema bridge', () => {
 });
 
 describe('main/nicolivehelper core logic', () => {
+  it('formats pull notification messages for chat display', () => {
+    expect(
+      getPullNotificationText({
+        simpleNotification: { message: 'programExtended', programExtended: '延長されました' },
+      })
+    ).toBe('延長されました');
+    expect(
+      getPullNotificationText({
+        simpleNotificationV2: { type: 6, message: '来場しました' },
+      })
+    ).toBe('来場しました');
+    expect(
+      getPullNotificationText({
+        nicoad: {
+          v1: { totalAdPoint: 100, message: '広告が入りました' },
+        },
+      })
+    ).toBe('広告が入りました');
+    expect(
+      getPullNotificationText({
+        nicoad: {
+          v0: {
+            latest: { advertiser: '広告主', point: 50, message: '応援します' },
+          },
+        },
+      })
+    ).toBe('提供：広告主さん「応援します」（50pt）');
+  });
+
   it('extracts VideoInformation from getthumbinfo XML', () => {
     const xmlStr = `<?xml version="1.0" encoding="UTF-8"?>
       <nicovideo_thumb_response status="ok">

@@ -27,6 +27,7 @@ import {
   ChunkedEntry,
   ChunkedMessage,
   ProtobufReader,
+  type ChunkedMessageData,
   type ProtobufDecoder,
 } from '../libs/protobuf-schema';
 import {
@@ -64,6 +65,64 @@ import { UserManage } from './usermanage';
 type Listener = () => void;
 
 export const pname_whitelist: Record<string, boolean> = {};
+
+export function getPullNotificationText(message: ChunkedMessageData['message']): string {
+  const nicoad = message?.nicoad;
+  if (nicoad?.v1) {
+    return nicoad.v1.message || '';
+  }
+  if (nicoad?.v0?.latest) {
+    const latest = nicoad.v0.latest;
+    const advertiser = latest.advertiser ? `${latest.advertiser}さん` : '';
+    const messageText = latest.message ? `「${latest.message}」` : '';
+    return `提供：${advertiser}${messageText}（${latest.point ?? 0}pt）`;
+  }
+
+  const simpleNotificationV2 = message?.simpleNotificationV2;
+  if (simpleNotificationV2?.message) {
+    return simpleNotificationV2.message;
+  }
+
+  const simpleNotification = message?.simpleNotification;
+  if (!simpleNotification) return '';
+
+  switch (simpleNotification.message) {
+    case 'ichiba':
+      return simpleNotification.ichiba || '';
+    case 'quote':
+      return simpleNotification.quote || '';
+    case 'emotion':
+      return simpleNotification.emotion || '';
+    case 'cruise':
+      return simpleNotification.cruise || '';
+    case 'programExtended':
+      return simpleNotification.programExtended || '';
+    case 'rankingIn':
+      return simpleNotification.rankingIn || '';
+    case 'rankingUpdated':
+      return simpleNotification.rankingUpdated || '';
+    case 'visited':
+      return simpleNotification.visited || '';
+    case 'supporterRegistered':
+      return simpleNotification.supporterRegistered || '';
+    case 'userLevelUp':
+      return simpleNotification.userLevelUp || '';
+    default:
+      return (
+        simpleNotification.ichiba ||
+        simpleNotification.quote ||
+        simpleNotification.emotion ||
+        simpleNotification.cruise ||
+        simpleNotification.programExtended ||
+        simpleNotification.rankingIn ||
+        simpleNotification.rankingUpdated ||
+        simpleNotification.visited ||
+        simpleNotification.supporterRegistered ||
+        simpleNotification.userLevelUp ||
+        ''
+      );
+  }
+}
 
 /**
  * 動画情報のXMLをJavascriptオブジェクトにする.
@@ -1300,10 +1359,7 @@ export const NicoLiveHelper = {
 
       const op_message = msg?.state?.marquee?.display?.operatorComment?.content;
       const user_message = msg?.message?.chat;
-      const nicoad = msg?.message?.nicoad;
-      const simpleNotificationV2 = msg?.message?.simpleNotificationV2;
-      const simpleNotification = msg?.message?.simpleNotification;
-      
+      const notificationText = getPullNotificationText(msg?.message);
 
       const rawSeconds = msg?.meta?.at?.seconds;
       const seconds =
@@ -1318,17 +1374,19 @@ export const NicoLiveHelper = {
           : user_message?.hashedUserId || msg?.meta?.id || '0';
 
       const chat = new Comment();
-      chat.premium = op_message ? 2 : 0;
+      chat.premium = op_message ? 2 : notificationText ? 3 : 0;
       chat.date = seconds;
-      chat.text = op_message || user_message?.content || '';
-      chat.text_notag = op_message || user_message?.content || '';
-      chat.name = user_message?.name || '';
-      chat.user_id = userId;
+      chat.text = op_message || user_message?.content || notificationText;
+      chat.text_notag = chat.text;
+      chat.name = user_message?.name || (notificationText ? 'システム' : '');
+      chat.user_id = notificationText ? 'system' : userId;
       chat.no = user_message?.no || 0;
       chat.comment_no = user_message?.no || 0;
 
       if (op_message || user_message) {
         void this.processComment(chat);
+      } else if (notificationText) {
+        NicoLiveComment.addComment(chat);
       }
     }
   },
