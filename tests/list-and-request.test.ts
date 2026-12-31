@@ -20,6 +20,7 @@ vi.mock('webextension-polyfill', () => ({
 import { Config } from '../main/config';
 import { VideoInformation } from '../main/datastruct';
 import { buildSearchFilters } from '../main/db/initdb';
+import { NicoLiveHelper } from '../main/nicolivehelper';
 import { NicoLiveRequest } from '../main/request';
 import { NicoLiveStock } from '../main/stock';
 import { VideoListHelper } from '../main/videolisthelper';
@@ -119,6 +120,29 @@ describe('NicoLiveRequest logic', () => {
     ];
     NicoLiveRequest.sortRequestByCommentNo();
     expect(NicoLiveRequest.request.map((v) => v.video_id)).toEqual(['sm1', 'sm2', 'sm3']);
+  });
+});
+
+describe('NicoLiveStock playback', () => {
+  it('marks a video as unavailable when playback fails', async () => {
+    const video = makeVideo('sm400');
+    const originalStock = [video];
+    NicoLiveStock.stock = originalStock;
+    const playVideo = vi.spyOn(NicoLiveHelper, 'playVideo').mockRejectedValueOnce(null);
+    const saveStocks = vi.spyOn(NicoLiveStock, 'saveStocks').mockResolvedValueOnce();
+    const emit = vi.spyOn(NicoLiveStock, 'emit');
+
+    await expect(NicoLiveStock.playVideo(0)).resolves.toBe(false);
+
+    expect(video.no_live_play).toBe(1);
+    expect(NicoLiveStock.stock).not.toBe(originalStock);
+    expect(NicoLiveStock.stock[0]).toBe(video);
+    expect(emit).toHaveBeenCalledOnce();
+    expect(saveStocks).toHaveBeenCalledOnce();
+
+    playVideo.mockRestore();
+    saveStocks.mockRestore();
+    emit.mockRestore();
   });
 });
 

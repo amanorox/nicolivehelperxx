@@ -427,12 +427,11 @@ export const NicoLiveStock = {
       void this.saveStocks();
       return true;
     } catch (e) {
-      if (VideoListHelper.isNoLivePlayError(e)) {
-        video.no_live_play = 1;
-        this.stock = [...this.stock];
-        this.emit();
-        void this.saveStocks();
-      }
+      console.log(`${video.video_id} の再生に失敗しました`, e);
+      video.no_live_play = 1;
+      this.stock = [...this.stock];
+      this.emit();
+      void this.saveStocks();
       return false;
     }
   },
