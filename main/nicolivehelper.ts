@@ -1300,6 +1300,10 @@ export const NicoLiveHelper = {
 
       const op_message = msg?.state?.marquee?.display?.operatorComment?.content;
       const user_message = msg?.message?.chat;
+      const nicoad = msg?.message?.nicoad;
+      const simpleNotificationV2 = msg?.message?.simpleNotificationV2;
+      const simpleNotification = msg?.message?.simpleNotification;
+      
 
       const rawSeconds = msg?.meta?.at?.seconds;
       const seconds =
