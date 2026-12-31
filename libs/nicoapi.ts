@@ -181,24 +181,54 @@ export const NicoApi = {
 
   addMylist: async function (
     item_id: string,
-    mylist_id: string | number,
-    token: string,
-    additional_msg: string
+    mylist_id: string | number
   ): Promise<NicoApiResult> {
-    const url = this.base_uri + 'api/mylist/add';
-    const reqstr = [
-      'group_id=' + encodeURIComponent(String(mylist_id)),
-      'item_type=0', // 0 means video.
-      'item_id=' + encodeURIComponent(item_id),
-      'description=' + encodeURIComponent(additional_msg),
-      'token=' + encodeURIComponent(token),
-    ];
-    return this.callApi(url, reqstr);
+    const url = `https://nvapi.nicovideo.jp/v1/users/me/mylists/${mylist_id}/items?itemId=${item_id}`;
+    return this.callApi(url, [], {
+      ...this.nicoapi_header,
+      'X-Request-With': 'https://www.nicovideo.jp',
+    });
   },
 
-  getMylistToken: async function (video_id: string): Promise<NicoApiResult> {
-    const url = this.base_uri + 'mylist_add/video/' + video_id;
-    return this.callApi(url);
+  getVideoItemId: async function (video_id: string): Promise<string | null> {
+    const url = `https://www.nicovideo.jp/watch/${encodeURIComponent(video_id)}`;
+    const result = await this.callApi(url);
+    if (!result.ok) return null;
+
+    try {
+      const document = new DOMParser().parseFromString(result.text, 'text/html');
+      const content = document
+        .querySelector('meta[name="server-response"]')
+        ?.getAttribute('content');
+      if (!content) {
+        throw new Error('server-response meta not found');
+      }
+
+      type ServerResponse = {
+        data?: {
+          response?: {
+            $watchV4?: {
+              data?: {
+                comment?: {
+                  threads?: Array<{ id?: unknown }>;
+                };
+              };
+            };
+          };
+        };
+      };
+
+      const response = JSON.parse(content) as ServerResponse;
+      const id =
+        response.data?.response?.$watchV4?.data?.comment?.threads?.[0]?.id;
+      if (typeof id !== 'string' && typeof id !== 'number') {
+        throw new Error('Video item ID not found in server-response');
+      }
+      return String(id);
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
   },
 
   /**

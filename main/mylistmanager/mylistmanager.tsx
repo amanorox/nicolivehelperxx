@@ -314,20 +314,17 @@ const MyListManagerPage: React.FC = () => {
       return;
     }
 
-    const tokenRes = await NicoApi.getMylistToken(videoId);
-    if (!tokenRes.ok) return;
     try {
-      let tokenMatch = tokenRes.text.match(/NicoAPI\.token\s*=\s*"(.*)";/);
-      if (!tokenMatch) {
-        tokenMatch = tokenRes.text.match(/NicoAPI\.token\s*=\s*'(.*)';/);
+      const itemId = await NicoApi.getVideoItemId(videoId);
+      if (!itemId) {
+        throw new Error('Video item ID not found');
       }
-      const itemIdMatch = tokenRes.text.match(/item_id"\s*value="(.*)">/);
-      if (!tokenMatch || !itemIdMatch) {
-        throw new Error('Token or item_id not found');
+      const addRes = await NicoApi.addMylist(itemId, mylistId);
+      if (!addRes.ok) {
+        registerQueueRef.current = [];
+        setStatusMessage(`マイリスト登録に失敗しました: ${videoId}`);
+        return;
       }
-
-      const addRes = await NicoApi.addMylist(itemIdMatch[1], mylistId, tokenMatch[1], '');
-      if (!addRes.ok) return;
       const data = JSON.parse(addRes.text);
       if (data.status === 'ok') {
         const max = registerMaxRef.current;

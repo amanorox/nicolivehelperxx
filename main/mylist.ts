@@ -119,11 +119,9 @@ export const NicoLiveMylist = {
   addMyListExec: async function (
     item_id: string,
     mylist_id: string | number,
-    token: string,
-    video_id: string,
-    additional_msg: string
+    video_id: string
   ): Promise<void> {
-    const result = await NicoApi.addMylist(item_id, mylist_id, token, additional_msg);
+    const result = await NicoApi.addMylist(item_id, mylist_id);
     if (!result.ok) return;
     const data = JSON.parse(result.text);
     switch (data.status) {
@@ -153,28 +151,12 @@ export const NicoLiveMylist = {
     if (mylist_id === 'default') {
       await this.addDeflist(video_id, additional_msg);
     } else {
-      const result = await NicoApi.getMylistToken(video_id);
-      if (!result.ok) return;
-      try {
-        let tokenMatch = result.text.match(/NicoAPI\.token\s*=\s*"(.*)";/);
-        if (!tokenMatch) {
-          tokenMatch = result.text.match(/NicoAPI\.token\s*=\s*'(.*)';/);
-        }
-        const itemIdMatch = result.text.match(/item_id"\s*value="(.*)">/);
-        if (!tokenMatch || !itemIdMatch) {
-          throw new Error('Token or item_id not found');
-        }
-        await NicoLiveMylist.addMyListExec(
-          itemIdMatch[1],
-          mylist_id,
-          tokenMatch[1],
-          video_id,
-          additional_msg
-        );
-      } catch (x) {
-        console.log(x);
+      const itemId = await NicoApi.getVideoItemId(video_id);
+      if (!itemId) {
         NicoLiveHelper.showAlert('マイリスト追加に失敗しました');
+        return;
       }
+      await NicoLiveMylist.addMyListExec(itemId, mylist_id, video_id);
     }
   },
 
