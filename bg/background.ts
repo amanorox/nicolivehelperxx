@@ -39,6 +39,7 @@ interface BackgroundMessage {
   request_id?: string;
   video_id?: string;
   additional_msg?: string;
+  mylist_id?: string | number;
 }
 
 async function getWindowList(): Promise<WindowListMap> {
@@ -195,11 +196,14 @@ function isAvailableInNewLive(
   })();
 }
 
-async function addDeflist(request: BackgroundMessage): Promise<unknown> {
+async function forwardMylistRequest(
+  request: BackgroundMessage,
+  cmd: 'add-deflist' | 'add-mylist'
+): Promise<unknown> {
   const lvid = request.request_id;
   const videoId = request.video_id;
   if (!lvid || !videoId) {
-    throw new Error('add-deflist requires request_id and video_id');
+    throw new Error(`${cmd} requires request_id and video_id`);
   }
 
   const tabs = await browser.tabs.query({
@@ -214,9 +218,10 @@ async function addDeflist(request: BackgroundMessage): Promise<unknown> {
   }
 
   return browser.tabs.sendMessage(targetTab.id, {
-    cmd: 'add-deflist',
+    cmd,
     video_id: videoId,
     additional_msg: request.additional_msg,
+    mylist_id: request.mylist_id,
   });
 }
 
@@ -236,7 +241,8 @@ function handleMessage(
       return isAvailableInNewLive(request, sender);
 
     case 'add-deflist':
-      return addDeflist(request);
+    case 'add-mylist':
+      return forwardMylistRequest(request, request.cmd);
 
     case 'open-nicolivehelper': {
       const lvid = request.request_id || '';

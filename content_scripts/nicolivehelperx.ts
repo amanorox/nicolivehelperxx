@@ -26,21 +26,25 @@ import type { LiveProp } from '../main/datastruct';
 
 console.log('load content-script.');
 
-interface AddDeflistRequest {
+interface MylistRequest {
   cmd?: string;
   video_id?: string;
   additional_msg?: string;
+  mylist_id?: string | number;
 }
 
-async function addDeflist(
-  videoId: string,
-  additionalMessage: string
-): Promise<{ ok: boolean; status: number; text: string }> {
-  const body = new URLSearchParams({
-    watchId: videoId,
-    memo: additionalMessage,
-  });
+interface ContentScriptApiResult {
+  ok: boolean;
+  status: number;
+  text: string;
+}
 
+function requestNicoApi(
+  method: 'GET' | 'POST',
+  url: string,
+  body?: string,
+  headers: Record<string, string> = {}
+): Promise<ContentScriptApiResult> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     let settled = false;
@@ -68,30 +72,122 @@ async function addDeflist(
     xhr.addEventListener('timeout', finish);
 
     try {
-      xhr.open('POST', 'https://nvapi.nicovideo.jp/v1/users/me/watch-later');
+      xhr.open(method, url);
       xhr.withCredentials = true;
-      xhr.setRequestHeader(
-        'Content-Type',
-        'application/x-www-form-urlencoded; charset=UTF-8'
-      );
-      xhr.setRequestHeader('X-Frontend-Id', '6');
-      xhr.setRequestHeader('X-Frontend-Version', '0');
-      xhr.setRequestHeader('X-Niconico-Language', 'ja-jp');
-      xhr.setRequestHeader('X-Request-With', 'https://www.nicovideo.jp');
+      for (const [name, value] of Object.entries(headers)) {
+        xhr.setRequestHeader(name, value);
+      }
       xhr.timeout = 30000;
-      xhr.send(body.toString());
+      xhr.send(body);
     } catch (error) {
-      console.log('Failed to send watch later request', error);
+      console.log(`Failed to send ${method} request to ${url}`, error);
       finish();
     }
   });
 }
 
-browser.runtime.onMessage.addListener(async (rawRequest: unknown) => {
-  const request = (rawRequest || {}) as AddDeflistRequest;
-  if (request.cmd !== 'add-deflist' || !request.video_id) return;
+const nicoApiHeaders = {
+  'X-Frontend-Id': '6',
+  'X-Frontend-Version': '0',
+  'X-Niconico-Language': 'ja-jp',
+  'X-Request-With': 'https://www.nicovideo.jp',
+};
 
-  return addDeflist(request.video_id, request.additional_msg || '');
+async function addDeflist(
+  videoId: string,
+  additionalMessage: string
+): Promise<ContentScriptApiResult> {
+  const body = new URLSearchParams({
+    watchId: videoId,
+    memo: additionalMessage,
+  });
+
+  return requestNicoApi(
+    'POST',
+    'https://nvapi.nicovideo.jp/v1/users/me/watch-later',
+    body.toString(),
+    {
+      ...nicoApiHeaders,
+      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+    }
+  );
+}
+
+async function getVideoItemId(videoId: string): Promise<string | null> {
+  const result = await requestNicoApi(
+    'GET',
+    `https://www.nicovideo.jp/watch/${encodeURIComponent(videoId)}`
+  );
+  if (!result.ok) return null;
+
+  try {
+    const watchDocument = new DOMParser().parseFromString(result.text, 'text/html');
+    const content = watchDocument
+      .querySelector('meta[name="server-response"]')
+      ?.getAttribute('content');
+    if (!content) throw new Error('server-response meta not found');
+
+    type ServerResponse = {
+      data?: {
+        response?: {
+          $watchV4?: {
+            data?: {
+              comment?: {
+                threads?: Array<{ id?: unknown }>;
+              };
+            };
+          };
+        };
+      };
+    };
+
+    const response = JSON.parse(content) as ServerResponse;
+    const id = response.data?.response?.$watchV4?.data?.comment?.threads?.[0]?.id;
+    if (typeof id !== 'string' && typeof id !== 'number') {
+      throw new Error('Video item ID not found in server-response');
+    }
+    return String(id);
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+}
+
+async function addMylist(
+  videoId: string,
+  mylistId: string | number
+): Promise<ContentScriptApiResult> {
+  const itemId = await getVideoItemId(videoId);
+  if (!itemId) {
+    return { ok: false, status: 0, text: '' };
+  }
+
+  return requestNicoApi(
+    'POST',
+    `https://nvapi.nicovideo.jp/v1/users/me/mylists/${encodeURIComponent(
+      String(mylistId)
+    )}/items?itemId=${encodeURIComponent(itemId)}`,
+    '',
+    {
+      ...nicoApiHeaders,
+      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+    }
+  );
+}
+
+browser.runtime.onMessage.addListener(async (rawRequest: unknown) => {
+  const request = (rawRequest || {}) as MylistRequest;
+  if (!request.video_id) return;
+
+  switch (request.cmd) {
+    case 'add-deflist':
+      return addDeflist(request.video_id, request.additional_msg || '');
+    case 'add-mylist':
+      if (request.mylist_id === undefined) return;
+      return addMylist(request.video_id, request.mylist_id);
+    default:
+      return;
+  }
 });
 
 const embeddedEl = document.querySelector('#embedded-data');

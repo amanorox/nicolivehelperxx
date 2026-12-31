@@ -117,25 +117,29 @@ export const NicoLiveMylist = {
    * マイリストに登録する(本処理)
    */
   addMyListExec: async function (
-    item_id: string,
     mylist_id: string | number,
     video_id: string
   ): Promise<void> {
-    const result = await NicoApi.addMylist(item_id, mylist_id);
-    if (!result.ok) return;
-    const data = JSON.parse(result.text);
-    switch (data.status) {
-      case 'ok':
-        NicoLiveHelper.showAlert(
-          `${video_id}を「${NicoLiveMylist.getName(mylist_id) ?? mylist_id}」にマイリストしました`
-        );
-        break;
-      case 'fail':
-        NicoLiveHelper.showAlert(data.error.description);
-        break;
-      default:
-        break;
+    let result: { ok: boolean; status: number; text: string };
+    try {
+      result = (await browser.runtime.sendMessage({
+        cmd: 'add-mylist',
+        request_id: NicoLiveHelper.getLiveId(),
+        mylist_id,
+        video_id,
+      })) as typeof result;
+    } catch (error) {
+      console.log(error);
+      NicoLiveHelper.showAlert('マイリスト追加に失敗しました');
+      return;
     }
+    if (!result.ok) {
+      NicoLiveHelper.showAlert('マイリスト追加に失敗しました');
+      return;
+    }
+    NicoLiveHelper.showAlert(
+      `${video_id}を「${NicoLiveMylist.getName(mylist_id) ?? mylist_id}」にマイリストしました`
+    );
   },
 
   /**
@@ -151,12 +155,7 @@ export const NicoLiveMylist = {
     if (mylist_id === 'default') {
       await this.addDeflist(video_id, additional_msg);
     } else {
-      const itemId = await NicoApi.getVideoItemId(video_id);
-      if (!itemId) {
-        NicoLiveHelper.showAlert('マイリスト追加に失敗しました');
-        return;
-      }
-      await NicoLiveMylist.addMyListExec(itemId, mylist_id, video_id);
+      await NicoLiveMylist.addMyListExec(mylist_id, video_id);
     }
   },
 
