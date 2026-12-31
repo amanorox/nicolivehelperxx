@@ -20,6 +20,7 @@
  THE SOFTWARE.
  */
 
+import browser from 'webextension-polyfill';
 import { NicoApi } from '../libs/nicoapi';
 import type { MylistGroupResponse, MylistItemMeta, MylistSummary } from './datastruct';
 import { NicoLiveHelper } from './nicolivehelper';
@@ -69,14 +70,30 @@ export const NicoLiveMylist = {
     video_id: string,
     additional_msg: string
   ): Promise<void> {
-    const result = await NicoApi.addDeflist(video_id, additional_msg);
+    let result: { ok: boolean; status: number; text: string };
+    try {
+      result = (await browser.runtime.sendMessage({
+        cmd: 'add-deflist',
+        request_id: NicoLiveHelper.getLiveId(),
+        video_id,
+        additional_msg,
+      })) as typeof result;
+    } catch (error) {
+      console.log(error);
+      NicoLiveHelper.showAlert('あとで見るに追加に失敗しました');
+      return;
+    }
     if (!result.ok) {
       NicoLiveHelper.showAlert('あとで見るに追加に失敗しました');
       return;
     }
     try {
       const data = JSON.parse(result.text);
-      if (data.meta?.status === 200 || data.status === 'ok') {
+      const responseStatus = Number(data.meta?.status ?? result.status);
+      if (
+        (responseStatus >= 200 && responseStatus < 300) ||
+        data.status === 'ok'
+      ) {
         NicoLiveHelper.showAlert(`${video_id}を"あとで見る"しました`);
       } else {
         NicoLiveHelper.showAlert(

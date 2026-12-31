@@ -38,6 +38,7 @@ interface BackgroundMessage {
   liveinfo?: LiveProp;
   request_id?: string;
   video_id?: string;
+  additional_msg?: string;
 }
 
 async function getWindowList(): Promise<WindowListMap> {
@@ -194,6 +195,31 @@ function isAvailableInNewLive(
   })();
 }
 
+async function addDeflist(request: BackgroundMessage): Promise<unknown> {
+  const lvid = request.request_id;
+  const videoId = request.video_id;
+  if (!lvid || !videoId) {
+    throw new Error('add-deflist requires request_id and video_id');
+  }
+
+  const tabs = await browser.tabs.query({
+    url: [
+      `*://live.nicovideo.jp/watch/${lvid}*`,
+      `*://live2.nicovideo.jp/watch/${lvid}*`,
+    ],
+  });
+  const targetTab = tabs.find((tab) => tab.id !== undefined);
+  if (targetTab?.id === undefined) {
+    throw new Error(`No content script found for ${lvid}`);
+  }
+
+  return browser.tabs.sendMessage(targetTab.id, {
+    cmd: 'add-deflist',
+    video_id: videoId,
+    additional_msg: request.additional_msg,
+  });
+}
+
 function handleMessage(
   rawRequest: unknown,
   sender: Runtime.MessageSender
@@ -208,6 +234,9 @@ function handleMessage(
 
     case 'is-available-live':
       return isAvailableInNewLive(request, sender);
+
+    case 'add-deflist':
+      return addDeflist(request);
 
     case 'open-nicolivehelper': {
       const lvid = request.request_id || '';

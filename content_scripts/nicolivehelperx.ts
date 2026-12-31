@@ -26,6 +26,74 @@ import type { LiveProp } from '../main/datastruct';
 
 console.log('load content-script.');
 
+interface AddDeflistRequest {
+  cmd?: string;
+  video_id?: string;
+  additional_msg?: string;
+}
+
+async function addDeflist(
+  videoId: string,
+  additionalMessage: string
+): Promise<{ ok: boolean; status: number; text: string }> {
+  const body = new URLSearchParams({
+    watchId: videoId,
+    memo: additionalMessage,
+  });
+
+  return new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+
+      const status = xhr.status;
+      let text = '';
+      try {
+        text = xhr.responseText;
+      } catch (error) {
+        console.log('Failed to read watch later response', error);
+      }
+      resolve({
+        ok: status >= 200 && status < 300,
+        status,
+        text,
+      });
+    };
+
+    xhr.addEventListener('load', finish);
+    xhr.addEventListener('error', finish);
+    xhr.addEventListener('abort', finish);
+    xhr.addEventListener('timeout', finish);
+
+    try {
+      xhr.open('POST', 'https://nvapi.nicovideo.jp/v1/users/me/watch-later');
+      xhr.withCredentials = true;
+      xhr.setRequestHeader(
+        'Content-Type',
+        'application/x-www-form-urlencoded; charset=UTF-8'
+      );
+      xhr.setRequestHeader('X-Frontend-Id', '6');
+      xhr.setRequestHeader('X-Frontend-Version', '0');
+      xhr.setRequestHeader('X-Niconico-Language', 'ja-jp');
+      xhr.setRequestHeader('X-Request-With', 'https://www.nicovideo.jp');
+      xhr.timeout = 30000;
+      xhr.send(body.toString());
+    } catch (error) {
+      console.log('Failed to send watch later request', error);
+      finish();
+    }
+  });
+}
+
+browser.runtime.onMessage.addListener(async (rawRequest: unknown) => {
+  const request = (rawRequest || {}) as AddDeflistRequest;
+  if (request.cmd !== 'add-deflist' || !request.video_id) return;
+
+  return addDeflist(request.video_id, request.additional_msg || '');
+});
+
 const embeddedEl = document.querySelector('#embedded-data');
 const rawProps = embeddedEl?.getAttribute('data-props');
 
