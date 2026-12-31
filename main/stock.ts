@@ -135,7 +135,7 @@ export const NicoLiveStock = {
    */
   addStocks: async function (video_id: string): Promise<void> {
     if (video_id.length < 3) return;
-    const videoMatches = video_id.match(/(sm|nm)\d+|\d{10}/g);
+    const videoMatches = video_id.match(/(sm|nm|ss)\d+|\d{10}/g);
     if (videoMatches) {
       for (const id of videoMatches) {
         this.addStock(id);
@@ -211,7 +211,7 @@ export const NicoLiveStock = {
       let description = '';
       try {
         const linkText = item.getElementsByTagName('link')[0]?.textContent || '';
-        video_id = linkText.match(/(sm|nm)\d+|\d{10}/);
+        video_id = linkText.match(/(sm|nm|ss)\d+|\d{10}/);
       } catch {
         video_id = null;
       }
