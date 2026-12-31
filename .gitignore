@@ -4,5 +4,6 @@ integration-docs-main/
 node_modules/
 dist_chrome/
 dist_firefox/
+release/
 .vite/
 n-air-app/

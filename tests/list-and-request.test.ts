@@ -21,6 +21,7 @@ import { Config } from '../main/config';
 import { VideoInformation } from '../main/datastruct';
 import { buildSearchFilters } from '../main/db/initdb';
 import { NicoLiveRequest } from '../main/request';
+import { NicoLiveStock } from '../main/stock';
 import { VideoListHelper } from '../main/videolisthelper';
 
 function makeVideo(id: string, lengthMs = 120000, overrides?: Partial<VideoInformation>) {
@@ -143,5 +144,25 @@ describe('VideoDB buildSearchFilters', () => {
 
     const matched = videos.filter((v) => filters.every((f) => f(v)));
     expect(matched.map((v) => v.video_id)).toEqual(['sm1']);
+  });
+});
+
+describe('NicoLiveStock logic', () => {
+  it('extracts sm, nm, ss, and 10-digit video IDs in addStocks', async () => {
+    const spy = vi.spyOn(NicoLiveStock, 'addStock').mockImplementation(() => {});
+    try {
+      await NicoLiveStock.addStocks(
+        'sm123 nm456 so789 ss999 https://www.nicovideo.jp/watch/ss12345 1234567890'
+      );
+      expect(spy.mock.calls.map((c) => c[0])).toEqual([
+        'sm123',
+        'nm456',
+        'ss999',
+        'ss12345',
+        '1234567890',
+      ]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
