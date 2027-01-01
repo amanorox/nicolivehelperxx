@@ -402,6 +402,13 @@ export const NicoLiveRequest = {
       },
       () => void this.saveRequests()
     );
+    if (
+      removed &&
+      NicoLiveHelper.isPinnedNext('request', removed.video_id) &&
+      !this.request.some((v) => v.video_id === removed.video_id)
+    ) {
+      NicoLiveHelper.clearPinnedNext();
+    }
     return removed;
   },
 
@@ -409,6 +416,9 @@ export const NicoLiveRequest = {
     this.request = [];
     this.emit();
     void this.saveRequests();
+    if (NicoLiveHelper.pinnedNext?.source === 'request') {
+      NicoLiveHelper.clearPinnedNext();
+    }
   },
 
   /**
@@ -468,6 +478,10 @@ export const NicoLiveRequest = {
     if (!item) return;
 
     switch (key) {
+      case 'pin_next':
+        NicoLiveHelper.togglePinnedNext('request', item);
+        break;
+
       case 'copy':
         CopyToClipboard(item.video_id);
         break;

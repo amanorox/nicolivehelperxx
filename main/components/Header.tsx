@@ -46,6 +46,27 @@ export const Header: React.FC<HeaderProps> = ({
     });
   };
 
+  const nextPreview = NicoLiveHelper.getNextPlayPreview();
+  const sourceBadge = (source: 'request' | 'stock' | 'history') => {
+    switch (source) {
+      case 'request':
+        return {
+          label: 'リクエスト',
+          className: 'bg-blue-50 text-blue-700 border-blue-200/80',
+        };
+      case 'stock':
+        return {
+          label: 'ストック',
+          className: 'bg-slate-100 text-slate-600 border-slate-200/80',
+        };
+      case 'history':
+        return {
+          label: '履歴',
+          className: 'bg-slate-100 text-slate-600 border-slate-200/80',
+        };
+    }
+  };
+
   return (
     <header className="bg-white border-b border-slate-200/90 select-none shrink-0">
       {/* トップタイトルバー */}
@@ -427,6 +448,96 @@ export const Header: React.FC<HeaderProps> = ({
                 再生終了
               </button>
             </div>
+          </div>
+
+          {/* 次に再生する動画（1行プレビュー / ピン留め表示） */}
+          <div
+            id="next-play-preview"
+            className={
+              nextPreview.kind === 'pinned'
+                ? '-mx-2 -mb-1 px-2 py-0.5 border-t border-amber-200/80 bg-amber-50/90 rounded-b-md flex items-center gap-1.5 min-w-0 text-[9pt] leading-tight'
+                : 'pt-1 border-t border-slate-100 flex items-center gap-1.5 min-w-0 text-[9pt] leading-tight'
+            }
+          >
+            {nextPreview.kind === 'pinned' ? (
+              <>
+                <span className="font-semibold text-amber-700 shrink-0">次(指定):</span>
+                <span
+                  className={`inline-flex items-center rounded border px-1 py-0 text-[8pt] font-medium shrink-0 ${sourceBadge(nextPreview.source).className}`}
+                >
+                  {sourceBadge(nextPreview.source).label}
+                </span>
+                <span
+                  id="next-play-title"
+                  className="truncate flex-1 min-w-0 font-medium text-slate-800"
+                  title={`${nextPreview.video.video_id} ${nextPreview.video.title}`}
+                >
+                  {nextPreview.video.video_id} {nextPreview.video.title}
+                </span>
+                <span className="text-slate-500 tabular-nums shrink-0">
+                  {nextPreview.video.length}
+                </span>
+                <button
+                  id="btn-clear-pinned-next"
+                  type="button"
+                  title="次再生の指定を解除"
+                  aria-label="次再生の指定を解除"
+                  onClick={() => NicoLiveHelper.clearPinnedNext()}
+                  className="inline-flex items-center justify-center w-4 h-4 rounded text-amber-700/80 hover:bg-amber-200/70 hover:text-amber-900 cursor-pointer shrink-0 transition-colors"
+                >
+                  <svg
+                    className="w-3 h-3 pointer-events-none"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </>
+            ) : nextPreview.kind === 'video' ? (
+              <>
+                <span className="font-semibold text-slate-400 shrink-0">次:</span>
+                <span
+                  className={`inline-flex items-center rounded border px-1 py-0 text-[8pt] font-medium shrink-0 ${sourceBadge(nextPreview.source).className}`}
+                >
+                  {sourceBadge(nextPreview.source).label}
+                </span>
+                <span
+                  id="next-play-title"
+                  className="truncate flex-1 min-w-0 text-slate-700"
+                  title={`${nextPreview.video.video_id} ${nextPreview.video.title}`}
+                >
+                  {nextPreview.video.video_id} {nextPreview.video.title}
+                </span>
+                <span className="text-slate-400 tabular-nums shrink-0">
+                  {nextPreview.video.length}
+                </span>
+              </>
+            ) : nextPreview.kind === 'random' ? (
+              <>
+                <span className="font-semibold text-slate-400 shrink-0">次:</span>
+                <span
+                  className={`inline-flex items-center rounded border px-1 py-0 text-[8pt] font-medium shrink-0 ${sourceBadge(nextPreview.source).className}`}
+                >
+                  {sourceBadge(nextPreview.source).label}
+                </span>
+                <span id="next-play-title" className="truncate flex-1 min-w-0 text-slate-500">
+                  (ランダム選択)
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-slate-400 shrink-0">次:</span>
+                <span id="next-play-title" className="truncate flex-1 min-w-0 text-slate-400">
+                  再生予定の動画はありません
+                </span>
+              </>
+            )}
           </div>
         </div>
       </div>

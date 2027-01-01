@@ -64,6 +64,19 @@ import { UserManage } from './usermanage';
 
 type Listener = () => void;
 
+export type PinnedNextSource = 'request' | 'stock' | 'history';
+
+export interface PinnedNextVideo {
+  source: PinnedNextSource;
+  video: VideoInformation;
+}
+
+export type NextPlayPreview =
+  | { kind: 'pinned'; source: PinnedNextSource; video: VideoInformation }
+  | { kind: 'video'; source: 'request' | 'stock'; video: VideoInformation }
+  | { kind: 'random'; source: 'request' | 'stock' }
+  | { kind: 'none' };
+
 export const pname_whitelist: Record<string, boolean> = {};
 
 export function getPullNotificationText(message: ChunkedMessageData['message']): string {
@@ -436,6 +449,7 @@ export const NicoLiveHelper = {
   communityLabel: '',
   liveTitle: '[オフライン]',
   liveCaster: '---',
+  pinnedNext: null as PinnedNextVideo | null,
 
   _listeners: new Set<Listener>(),
 
@@ -774,6 +788,9 @@ export const NicoLiveHelper = {
 
     this.currentVideo = CopyObject(vinfo);
     if (!is_change_volume) {
+      if (this.pinnedNext?.video.video_id === vinfo.video_id) {
+        this.pinnedNext = null;
+      }
       NicoLiveHistory.addHistory(vinfo);
       void this.sendVideoInfo(vinfo);
 
@@ -786,6 +803,106 @@ export const NicoLiveHelper = {
     }
     this.updateVideoProgress(GetCurrentTime());
     return true;
+  },
+
+  /**
+   * 次に再生する動画を1曲ピン留めする.
+   */
+  setPinnedNext: function (source: PinnedNextSource, video: VideoInformation): void {
+    if (video.no_live_play) return;
+    this.pinnedNext = {
+      source,
+      video: CopyObject(video),
+    };
+    this.emit();
+  },
+
+  /**
+   * 次に再生する動画のピン留めを解除する.
+   */
+  clearPinnedNext: function (): void {
+    if (!this.pinnedNext) return;
+    this.pinnedNext = null;
+    this.emit();
+  },
+
+  /**
+   * 指定動画がピン留め中かどうかを返す.
+   */
+  isPinnedNext: function (source: PinnedNextSource, videoId: string): boolean {
+    return Boolean(
+      this.pinnedNext &&
+        this.pinnedNext.source === source &&
+        this.pinnedNext.video.video_id === videoId
+    );
+  },
+
+  /**
+   * 次に再生する動画のピン留めをトグルする.
+   */
+  togglePinnedNext: function (source: PinnedNextSource, video: VideoInformation): void {
+    if (this.isPinnedNext(source, video.video_id)) {
+      this.clearPinnedNext();
+    } else {
+      this.setPinnedNext(source, video);
+    }
+  },
+
+  /**
+   * 現在のルールとピン留め状態から次に再生される動画のプレビュー情報を返す.
+   */
+  getNextPlayPreview: function (): NextPlayPreview {
+    if (this.pinnedNext) {
+      return {
+        kind: 'pinned',
+        source: this.pinnedNext.source,
+        video: this.pinnedNext.video,
+      };
+    }
+
+    const checkInTime = Boolean(Config['play-in-time'] && this.live_endtime > 0);
+    const remain = checkInTime ? (this.live_endtime - GetCurrentTime()) * 1000 : Infinity;
+
+    const nextRequest = NicoLiveRequest.request.find(
+      (v) => v && !v.no_live_play && (!checkInTime || v.length_ms <= remain)
+    );
+    if (nextRequest) {
+      if (this.getPlayStyle() === 2) {
+        return { kind: 'random', source: 'request' };
+      }
+      return { kind: 'video', source: 'request', video: nextRequest };
+    }
+
+    const nextStock = NicoLiveStock.stock.find(
+      (v) => v && !v.no_live_play && !v.is_played && (!checkInTime || v.length_ms <= remain)
+    );
+    if (nextStock) {
+      if (this.getPlayStyle() === 2 || this.stockRandom) {
+        return { kind: 'random', source: 'stock' };
+      }
+      return { kind: 'video', source: 'stock', video: nextStock };
+    }
+
+    return { kind: 'none' };
+  },
+
+  _playPinnedVideo: async function (pinned: PinnedNextVideo): Promise<boolean> {
+    if (pinned.source === 'request') {
+      const idx = NicoLiveRequest.request.findIndex((v) => v.video_id === pinned.video.video_id);
+      if (idx >= 0) {
+        return await NicoLiveRequest.playVideo(idx);
+      }
+    } else if (pinned.source === 'stock') {
+      const idx = NicoLiveStock.stock.findIndex((v) => v.video_id === pinned.video.video_id);
+      if (idx >= 0) {
+        return await NicoLiveStock.playVideo(idx);
+      }
+    }
+    try {
+      return await this.playVideo(pinned.video);
+    } catch {
+      return false;
+    }
   },
 
   /**
@@ -807,11 +924,27 @@ export const NicoLiveHelper = {
   },
 
   _playNext: async function (): Promise<void> {
-    const request = NicoLiveRequest.request;
-    const stock = NicoLiveStock.stock;
     const ps = this.getPlayStyle();
     const is_random = this.stockRandom;
     let play_count = 0;
+    let failedPinned: { source: PinnedNextSource; videoId: string } | null = null;
+
+    if (this.pinnedNext) {
+      const pinned = this.pinnedNext;
+      this.pinnedNext = null;
+      this.emit();
+
+      if (play_count < 5 && !pinned.video.no_live_play) {
+        play_count++;
+        const result = await this._playPinnedVideo(pinned);
+        if (result) return;
+        failedPinned = { source: pinned.source, videoId: pinned.video.video_id };
+        if (play_count < 5) await Wait(2500);
+      }
+    }
+
+    const request = NicoLiveRequest.request;
+    const stock = NicoLiveStock.stock;
 
     const ridx = request.map((_, i) => i);
     const sidx = stock.map((_, i) => i);
@@ -825,6 +958,13 @@ export const NicoLiveHelper = {
 
     for (let i = 0; i < ridx.length; i++) {
       const vinfo = request[ridx[i]];
+      if (
+        failedPinned &&
+        failedPinned.source === 'request' &&
+        vinfo?.video_id === failedPinned.videoId
+      ) {
+        continue;
+      }
       if (play_count < 5 && vinfo && !vinfo.no_live_play) {
         if (Config['play-in-time']) {
           const remain = (this.live_endtime - GetCurrentTime()) * 1000;
@@ -838,6 +978,13 @@ export const NicoLiveHelper = {
     }
     for (let i = 0; i < sidx.length; i++) {
       const vinfo = stock[sidx[i]];
+      if (
+        failedPinned &&
+        failedPinned.source === 'stock' &&
+        vinfo?.video_id === failedPinned.videoId
+      ) {
+        continue;
+      }
       if (play_count < 5 && vinfo && !vinfo.no_live_play && !vinfo.is_played) {
         if (Config['play-in-time']) {
           const remain = (this.live_endtime - GetCurrentTime()) * 1000;

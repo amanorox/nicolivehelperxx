@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import type { ContextMenuState } from '../../libs/components/ContextMenu';
 import { FormatCommas, GetDateString, GetDateTimeString } from '../../libs/utils';
 import { NicoLiveHistory } from '../history';
+import { NicoLiveHelper } from '../nicolivehelper';
 import { VideoListHelper } from '../videolisthelper';
 import type { ThumbnailPreviewState } from './ThumbnailPreview';
 
@@ -88,10 +89,12 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                     vinfo.mylist_counter
                   )} 時間:${vinfo.length}`;
 
+                  const isPinned = NicoLiveHelper.isPinnedNext('history', vinfo.video_id);
+
                   return (
                     <tr
                       key={`${vinfo.video_id}-${vinfo.play_time}-${index}`}
-                      className="nico-video-row border-b border-slate-200/80 hover:bg-blue-50/35 transition-colors"
+                      className={`nico-video-row border-b border-slate-200/80 hover:bg-blue-50/35 transition-colors ${isPinned ? 'bg-amber-50/45' : ''}`}
                       onContextMenu={(ev) => {
                         ev.preventDefault();
                         onOpenContextMenu({
@@ -99,6 +102,17 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                           y: ev.clientY,
                           items: [
                             { type: 'item', key: 'play', label: '再生する' },
+                            ...(!vinfo.no_live_play || isPinned
+                              ? [
+                                  {
+                                    type: 'item' as const,
+                                    key: 'pin_next',
+                                    label: isPinned
+                                      ? '次再生の指定を解除'
+                                      : '次に再生する動画に指定',
+                                  },
+                                ]
+                              : []),
                             { type: 'separator' },
                             { type: 'item', key: 'copy', label: '動画IDをコピー' },
                             { type: 'item', key: 'copy_all', label: 'すべての動画IDをコピー' },

@@ -8,7 +8,9 @@ interface VideoListItemProps {
   index: number;
   mode: 'request' | 'stock';
   timingText: string;
+  isPinnedNext?: boolean;
   onPlay: () => void;
+  onTogglePinNext?: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
   onMoveTop: () => void;
@@ -26,7 +28,9 @@ export const VideoListItem: React.FC<VideoListItemProps> = ({
   index,
   mode,
   timingText,
+  isPinnedNext = false,
   onPlay,
+  onTogglePinNext,
   onMoveUp,
   onMoveDown,
   onMoveTop,
@@ -59,6 +63,7 @@ export const VideoListItem: React.FC<VideoListItemProps> = ({
     'nico-video-row border-b border-slate-200/80 hover:bg-blue-50/35 transition-colors',
     vinfo.is_played ? 'video_played' : '',
     vinfo.is_self_request ? 'self_request' : '',
+    isPinnedNext ? 'bg-amber-50/45' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -103,6 +108,11 @@ export const VideoListItem: React.FC<VideoListItemProps> = ({
           <div className="flex-1 min-w-0">
             <div className={titleClasses}>
               {vinfo.video_id} {vinfo.title}
+              {isPinnedNext && (
+                <span className="inline-block ml-1.5 px-1.5 py-0 text-[8pt] font-semibold text-amber-800 bg-amber-100 border border-amber-300/80 rounded-full align-middle">
+                  次指定
+                </span>
+              )}
             </div>
             <div className="nico-video-prop text-[9pt] text-slate-500 tabular-nums mt-0.5">
               {propText}
@@ -191,6 +201,18 @@ export const VideoListItem: React.FC<VideoListItemProps> = ({
             </svg>
             再生
           </button>
+
+          {onTogglePinNext && (
+            <button
+              type="button"
+              className={`btn btn-xs ${isPinnedNext ? 'btn-warning-soft' : 'btn-secondary'}`}
+              disabled={Boolean(vinfo.no_live_play) && !isPinnedNext}
+              title={isPinnedNext ? '次再生の指定を解除' : '次に再生する動画として指定'}
+              onClick={onTogglePinNext}
+            >
+              {isPinnedNext ? '次指定中' : '次へ'}
+            </button>
+          )}
 
           <div className="btn-group" role="group" aria-label="順序移動">
             <button

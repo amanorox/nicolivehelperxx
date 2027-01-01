@@ -4,6 +4,7 @@ import { Dropdown } from '../../libs/components/Dropdown';
 import { GetTimeString } from '../../libs/utils';
 import { Config } from '../config';
 import { DB } from '../db/initdb';
+import { NicoLiveHelper } from '../nicolivehelper';
 import { NicoLiveRequest } from '../request';
 import { VideoListHelper } from '../videolisthelper';
 import type { ThumbnailPreviewState } from './ThumbnailPreview';
@@ -177,76 +178,93 @@ export const RequestTab: React.FC<RequestTabProps> = ({
         <div className="flex1 bg-white">
           <table id="request-table" className="video-list w-full border-collapse">
             <tbody id="request-table-body">
-              {NicoLiveRequest.request.map((vinfo, index) => (
-                <VideoListItem
-                  key={`${vinfo.video_id}-${index}`}
-                  vinfo={vinfo}
-                  index={index}
-                  mode="request"
-                  timingText={timings[index]}
-                  onPlay={() => void NicoLiveRequest.playVideo(index)}
-                  onMoveUp={() => NicoLiveRequest.moveUp(index)}
-                  onMoveDown={() => NicoLiveRequest.moveDown(index)}
-                  onMoveTop={() => NicoLiveRequest.moveTop(index)}
-                  onMoveBottom={() => NicoLiveRequest.moveBottom(index)}
-                  onRemove={() => NicoLiveRequest.removeRequest(index)}
-                  onShowThumbnail={onShowThumbnail}
-                  onHideThumbnail={onHideThumbnail}
-                  onRowContextMenu={(ev) => {
-                    ev.preventDefault();
-                    onOpenContextMenu({
-                      x: ev.clientX,
-                      y: ev.clientY,
-                      items: [
-                        { type: 'item', key: 'copy', label: '動画IDをコピー' },
-                        { type: 'item', key: 'to_stock', label: 'ストックにコピー' },
-                        {
-                          type: 'item',
-                          key: 'add_mylist',
-                          label: 'マイリストに追加',
-                          children: VideoListHelper.buildMylistMenuItems(),
+              {NicoLiveRequest.request.map((vinfo, index) => {
+                const isPinned = NicoLiveHelper.isPinnedNext('request', vinfo.video_id);
+                return (
+                  <VideoListItem
+                    key={`${vinfo.video_id}-${index}`}
+                    vinfo={vinfo}
+                    index={index}
+                    mode="request"
+                    timingText={timings[index]}
+                    isPinnedNext={isPinned}
+                    onPlay={() => void NicoLiveRequest.playVideo(index)}
+                    onTogglePinNext={() => NicoLiveHelper.togglePinnedNext('request', vinfo)}
+                    onMoveUp={() => NicoLiveRequest.moveUp(index)}
+                    onMoveDown={() => NicoLiveRequest.moveDown(index)}
+                    onMoveTop={() => NicoLiveRequest.moveTop(index)}
+                    onMoveBottom={() => NicoLiveRequest.moveBottom(index)}
+                    onRemove={() => NicoLiveRequest.removeRequest(index)}
+                    onShowThumbnail={onShowThumbnail}
+                    onHideThumbnail={onHideThumbnail}
+                    onRowContextMenu={(ev) => {
+                      ev.preventDefault();
+                      onOpenContextMenu({
+                        x: ev.clientX,
+                        y: ev.clientY,
+                        items: [
+                          ...(!vinfo.no_live_play || isPinned
+                            ? [
+                                {
+                                  type: 'item' as const,
+                                  key: 'pin_next',
+                                  label: isPinned
+                                    ? '次再生の指定を解除'
+                                    : '次に再生する動画に指定',
+                                },
+                                { type: 'separator' as const },
+                              ]
+                            : []),
+                          { type: 'item', key: 'copy', label: '動画IDをコピー' },
+                          { type: 'item', key: 'to_stock', label: 'ストックにコピー' },
+                          {
+                            type: 'item',
+                            key: 'add_mylist',
+                            label: 'マイリストに追加',
+                            children: VideoListHelper.buildMylistMenuItems(),
+                          },
+                          { type: 'separator' },
+                          { type: 'item', key: 'copy_all', label: 'すべての動画IDをコピー' },
+                          { type: 'item', key: 'compaction', label: 'コンパクション' },
+                          { type: 'separator' },
+                          { type: 'item', key: 'profile', label: '投稿者プロフィール' },
+                          { type: 'separator' },
+                          {
+                            type: 'item',
+                            key: 'reflection',
+                            label: 'リク主をリフレクション登録',
+                          },
+                        ],
+                        onSelect: (key, clickInfo) => {
+                          NicoLiveRequest.contextMenu(index, key, clickInfo);
                         },
-                        { type: 'separator' },
-                        { type: 'item', key: 'copy_all', label: 'すべての動画IDをコピー' },
-                        { type: 'item', key: 'compaction', label: 'コンパクション' },
-                        { type: 'separator' },
-                        { type: 'item', key: 'profile', label: '投稿者プロフィール' },
-                        { type: 'separator' },
-                        {
-                          type: 'item',
-                          key: 'reflection',
-                          label: 'リク主をリフレクション登録',
+                      });
+                    }}
+                    onRemoveContextMenu={(ev) => {
+                      ev.preventDefault();
+                      onOpenContextMenu({
+                        x: ev.clientX,
+                        y: ev.clientY,
+                        items: [{ type: 'item', key: 'del_db', label: '動画DBから削除', danger: true }],
+                        onSelect: () => {
+                          DB.delete(vinfo.video_id);
                         },
-                      ],
-                      onSelect: (key, clickInfo) => {
-                        NicoLiveRequest.contextMenu(index, key, clickInfo);
-                      },
-                    });
-                  }}
-                  onRemoveContextMenu={(ev) => {
-                    ev.preventDefault();
-                    onOpenContextMenu({
-                      x: ev.clientX,
-                      y: ev.clientY,
-                      items: [{ type: 'item', key: 'del_db', label: '動画DBから削除', danger: true }],
-                      onSelect: () => {
-                        DB.delete(vinfo.video_id);
-                      },
-                    });
-                  }}
-                  onRightsCodeContextMenu={(ev) => {
-                    ev.preventDefault();
-                    onOpenContextMenu({
-                      x: ev.clientX,
-                      y: ev.clientY,
-                      items: [{ type: 'item', key: 'search_rights_code', label: 'J-WID検索' }],
-                      onSelect: () => {
-                        void NicoLiveRequest.openJwidSearch(index);
-                      },
-                    });
-                  }}
-                />
-              ))}
+                      });
+                    }}
+                    onRightsCodeContextMenu={(ev) => {
+                      ev.preventDefault();
+                      onOpenContextMenu({
+                        x: ev.clientX,
+                        y: ev.clientY,
+                        items: [{ type: 'item', key: 'search_rights_code', label: 'J-WID検索' }],
+                        onSelect: () => {
+                          void NicoLiveRequest.openJwidSearch(index);
+                        },
+                      });
+                    }}
+                  />
+                );
+              })}
             </tbody>
           </table>
         </div>
