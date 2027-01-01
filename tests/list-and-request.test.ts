@@ -146,6 +146,39 @@ describe('NicoLiveStock playback', () => {
   });
 });
 
+describe('NicoLiveHelper playback', () => {
+  it('limits failed playNext attempts to five across requests and stock', async () => {
+    vi.useFakeTimers();
+    NicoLiveHelper.playStyle = 1;
+    NicoLiveHelper.stockRandom = false;
+    NicoLiveRequest.request = Array.from({ length: 3 }, (_, i) => makeVideo(`sm${i + 1}`));
+    NicoLiveStock.stock = Array.from({ length: 4 }, (_, i) => makeVideo(`sm${i + 4}`));
+    const requestPlay = vi.spyOn(NicoLiveRequest, 'playVideo').mockResolvedValue(false);
+    const stockPlay = vi.spyOn(NicoLiveStock, 'playVideo').mockResolvedValue(false);
+    const showAlert = vi.spyOn(NicoLiveHelper, 'showAlert').mockImplementation(() => {});
+    const setAutoplayIndicator = vi
+      .spyOn(NicoLiveHelper, 'setAutoplayIndicator')
+      .mockImplementation(() => {});
+
+    try {
+      const playback = NicoLiveHelper._playNext();
+      await vi.runAllTimersAsync();
+      await playback;
+
+      expect(requestPlay).toHaveBeenCalledTimes(3);
+      expect(stockPlay).toHaveBeenCalledTimes(2);
+      expect(showAlert).toHaveBeenCalledWith('再生できる動画がありませんでした');
+      expect(setAutoplayIndicator).toHaveBeenCalledWith(false);
+    } finally {
+      requestPlay.mockRestore();
+      stockPlay.mockRestore();
+      showAlert.mockRestore();
+      setAutoplayIndicator.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('VideoDB buildSearchFilters', () => {
   it('filters by title include, tag include, and view_counter greater_than', () => {
     const videos = [

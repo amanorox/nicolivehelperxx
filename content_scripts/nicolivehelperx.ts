@@ -263,23 +263,30 @@ if (rawProps) {
       if (mutation.type === 'childList') {
         for (const node of mutation.addedNodes) {
           if (!(node instanceof Element)) continue;
-          const img = node.querySelector('img');
-          const match = img?.src.match(/nicovideo\.cdn\.nimg\.jp\/thumbnails\/\d+\/(\d+)/);
-          if (match) {
-            const vid = match[1];
-            console.log(`sm${vid}`);
-            browser.runtime
-              .sendMessage({
-                cmd: 'playvideo',
-                video_id: vid,
-                lvid: data.program.nicoliveProgramId,
-              })
-              .then(
-                () => {},
-                (failed) => {
-                  console.log(failed);
-                }
-              );
+          const images =
+            node instanceof HTMLImageElement
+              ? [node]
+              : Array.from(node.querySelectorAll('img'));
+          for (const img of images) {
+            const match = img.src.match(
+              /nicovideo\.cdn\.nimg\.jp\/thumbnails\/\d+\/(\d+)/
+            );
+            if (match) {
+              const vid = match[1];
+              console.log(`sm${vid}`);
+              browser.runtime
+                .sendMessage({
+                  cmd: 'playvideo',
+                  video_id: vid,
+                  lvid: data.program.nicoliveProgramId,
+                })
+                .then(
+                  () => {},
+                  (failed) => {
+                    console.log(failed);
+                  }
+                );
+            }
           }
         }
       }
@@ -287,13 +294,13 @@ if (rawProps) {
   };
   const observer = new MutationObserver(callback);
 
-  // div.class = ___lock-item-area___2VlUz
+  // class に ___program-neta-button を部分一致で含む要素
   const observerConfig: MutationObserverInit = {
     attributes: false,
     childList: true,
     subtree: true,
   };
-  const elem = document.querySelector('div[class*="___lock-item-area"]');
+  const elem = document.querySelector('[class*="___program-neta-button"]');
   if (elem) {
     observer.observe(elem, observerConfig);
   }

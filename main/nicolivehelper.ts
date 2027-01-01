@@ -811,6 +811,7 @@ export const NicoLiveHelper = {
     const stock = NicoLiveStock.stock;
     const ps = this.getPlayStyle();
     const is_random = this.stockRandom;
+    let play_count = 0;
 
     const ridx = request.map((_, i) => i);
     const sidx = stock.map((_, i) => i);
@@ -824,30 +825,32 @@ export const NicoLiveHelper = {
 
     for (let i = 0; i < ridx.length; i++) {
       const vinfo = request[ridx[i]];
-      if (vinfo && !vinfo.no_live_play) {
+      if (play_count < 5 && vinfo && !vinfo.no_live_play) {
         if (Config['play-in-time']) {
           const remain = (this.live_endtime - GetCurrentTime()) * 1000;
           if (vinfo.length_ms > remain) continue;
         }
+        play_count++;
         const result = await NicoLiveRequest.playVideo(ridx[i]);
         if (result) return;
-        await Wait(2500);
+        if (play_count < 5) await Wait(2500);
       }
     }
     for (let i = 0; i < sidx.length; i++) {
       const vinfo = stock[sidx[i]];
-      if (vinfo && !vinfo.no_live_play && !vinfo.is_played) {
+      if (play_count < 5 && vinfo && !vinfo.no_live_play && !vinfo.is_played) {
         if (Config['play-in-time']) {
           const remain = (this.live_endtime - GetCurrentTime()) * 1000;
           if (vinfo.length_ms > remain) continue;
         }
+        play_count++;
         const result = await NicoLiveStock.playVideo(sidx[i]);
         if (result) return;
-        await Wait(2500);
+        if (play_count < 5) await Wait(2500);
       }
     }
 
-    this.showAlert('再生できる動画がありませんでした');
+    this.showAlert('再生できる動画がありませんでした。または、番組開始しているか確認してください。');
     this.setAutoplayIndicator(false);
   },
 
