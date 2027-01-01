@@ -216,7 +216,7 @@ function packageBrowser(browser) {
   }
 
   fs.mkdirSync(releaseDir, { recursive: true });
-  const zipName = `nicolivehelper_${browser}_${manifest.version}.zip`;
+  const zipName = `nicolivehelperxx_${browser}_${manifest.version}.zip`;
   const zipPath = path.join(releaseDir, zipName);
 
   const zipBuffer = createZipBuffer(files);
@@ -249,7 +249,7 @@ function buildAmoInstructions(version) {
     'npm run package:firefox',
     '```',
     '',
-    `The packaged archive is output to \`release/nicolivehelper_firefox_${version}.zip\`.`,
+    `The packaged archive is output to \`release/nicolivehelperxx_firefox_${version}.zip\`.`,
     '',
   ].join('\n');
 }
