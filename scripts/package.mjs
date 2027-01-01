@@ -286,7 +286,7 @@ function packageSource() {
   files.sort((a, b) => a.relPath.localeCompare(b.relPath));
 
   fs.mkdirSync(releaseDir, { recursive: true });
-  const zipName = `nicolivehelper_source_${pkg.version}.zip`;
+  const zipName = `nicolivehelperxx_source_${pkg.version}.zip`;
   const zipPath = path.join(releaseDir, zipName);
 
   const zipBuffer = createZipBuffer(files);
