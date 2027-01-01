@@ -123,6 +123,10 @@ export const NicoLiveHistory = {
         void NicoLiveHelper.playVideo(item);
         break;
 
+      case 'pin_next':
+        NicoLiveHelper.togglePinnedNext('history', item);
+        break;
+
       case 'copy':
         CopyToClipboard(item.video_id);
         break;

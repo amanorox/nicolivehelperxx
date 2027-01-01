@@ -431,60 +431,77 @@ export const StockTab: React.FC<StockTabProps> = ({
         >
           <table id="stock-table" className="video-list w-full border-collapse">
             <tbody id="stock-table-body">
-              {NicoLiveStock.stock.map((vinfo, index) => (
-                <VideoListItem
-                  key={`${vinfo.video_id}-${index}`}
-                  vinfo={vinfo}
-                  index={index}
-                  mode="stock"
-                  timingText={timings[index]}
-                  onPlay={() => void NicoLiveStock.playVideo(index)}
-                  onMoveUp={() => NicoLiveStock.moveUp(index)}
-                  onMoveDown={() => NicoLiveStock.moveDown(index)}
-                  onMoveTop={() => NicoLiveStock.moveTop(index)}
-                  onMoveBottom={() => NicoLiveStock.moveBottom(index)}
-                  onRemove={() => NicoLiveStock.removeStock(index)}
-                  onShowThumbnail={onShowThumbnail}
-                  onHideThumbnail={onHideThumbnail}
-                  onRowContextMenu={(ev) => {
-                    ev.preventDefault();
-                    onOpenContextMenu({
-                      x: ev.clientX,
-                      y: ev.clientY,
-                      items: [
-                        { type: 'item', key: 'copy', label: '動画IDをコピー' },
-                        { type: 'item', key: 'to_request', label: 'リクエストにコピー' },
-                        {
-                          type: 'item',
-                          key: 'add_mylist',
-                          label: 'マイリストに追加',
-                          children: VideoListHelper.buildMylistMenuItems(),
+              {NicoLiveStock.stock.map((vinfo, index) => {
+                const isPinned = NicoLiveHelper.isPinnedNext('stock', vinfo.video_id);
+                return (
+                  <VideoListItem
+                    key={`${vinfo.video_id}-${index}`}
+                    vinfo={vinfo}
+                    index={index}
+                    mode="stock"
+                    timingText={timings[index]}
+                    isPinnedNext={isPinned}
+                    onPlay={() => void NicoLiveStock.playVideo(index)}
+                    onTogglePinNext={() => NicoLiveHelper.togglePinnedNext('stock', vinfo)}
+                    onMoveUp={() => NicoLiveStock.moveUp(index)}
+                    onMoveDown={() => NicoLiveStock.moveDown(index)}
+                    onMoveTop={() => NicoLiveStock.moveTop(index)}
+                    onMoveBottom={() => NicoLiveStock.moveBottom(index)}
+                    onRemove={() => NicoLiveStock.removeStock(index)}
+                    onShowThumbnail={onShowThumbnail}
+                    onHideThumbnail={onHideThumbnail}
+                    onRowContextMenu={(ev) => {
+                      ev.preventDefault();
+                      onOpenContextMenu({
+                        x: ev.clientX,
+                        y: ev.clientY,
+                        items: [
+                          ...(!vinfo.no_live_play || isPinned
+                            ? [
+                                {
+                                  type: 'item' as const,
+                                  key: 'pin_next',
+                                  label: isPinned
+                                    ? '次再生の指定を解除'
+                                    : '次に再生する動画に指定',
+                                },
+                                { type: 'separator' as const },
+                              ]
+                            : []),
+                          { type: 'item', key: 'copy', label: '動画IDをコピー' },
+                          { type: 'item', key: 'to_request', label: 'リクエストにコピー' },
+                          {
+                            type: 'item',
+                            key: 'add_mylist',
+                            label: 'マイリストに追加',
+                            children: VideoListHelper.buildMylistMenuItems(),
+                          },
+                          { type: 'item', key: 'reset_played', label: '再生済みの状態を切り替え' },
+                          { type: 'separator' },
+                          { type: 'item', key: 'copy_all', label: 'すべての動画IDをコピー' },
+                          { type: 'item', key: 'save_all', label: 'ストックをファイルに保存' },
+                          { type: 'separator' },
+                          { type: 'item', key: 'profile', label: '投稿者プロフィール' },
+                        ],
+                        onSelect: (key, clickInfo) => {
+                          NicoLiveStock.contextMenu(index, key, clickInfo);
                         },
-                        { type: 'item', key: 'reset_played', label: '再生済みの状態を切り替え' },
-                        { type: 'separator' },
-                        { type: 'item', key: 'copy_all', label: 'すべての動画IDをコピー' },
-                        { type: 'item', key: 'save_all', label: 'ストックをファイルに保存' },
-                        { type: 'separator' },
-                        { type: 'item', key: 'profile', label: '投稿者プロフィール' },
-                      ],
-                      onSelect: (key, clickInfo) => {
-                        NicoLiveStock.contextMenu(index, key, clickInfo);
-                      },
-                    });
-                  }}
-                  onRemoveContextMenu={(ev) => {
-                    ev.preventDefault();
-                    onOpenContextMenu({
-                      x: ev.clientX,
-                      y: ev.clientY,
-                      items: [{ type: 'item', key: 'del_db', label: '動画DBから削除', danger: true }],
-                      onSelect: () => {
-                        DB.delete(vinfo.video_id);
-                      },
-                    });
-                  }}
-                />
-              ))}
+                      });
+                    }}
+                    onRemoveContextMenu={(ev) => {
+                      ev.preventDefault();
+                      onOpenContextMenu({
+                        x: ev.clientX,
+                        y: ev.clientY,
+                        items: [{ type: 'item', key: 'del_db', label: '動画DBから削除', danger: true }],
+                        onSelect: () => {
+                          DB.delete(vinfo.video_id);
+                        },
+                      });
+                    }}
+                  />
+                );
+              })}
             </tbody>
           </table>
         </div>

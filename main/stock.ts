@@ -386,7 +386,7 @@ export const NicoLiveStock = {
 
   removeStock: function (index: number): VideoInformation | undefined {
     const next = [...this.stock];
-    return VideoListHelper.removeItem(
+    const removed = VideoListHelper.removeItem(
       next,
       index,
       () => {
@@ -395,12 +395,23 @@ export const NicoLiveStock = {
       },
       () => void this.saveStocks()
     );
+    if (
+      removed &&
+      NicoLiveHelper.isPinnedNext('stock', removed.video_id) &&
+      !this.stock.some((v) => v.video_id === removed.video_id)
+    ) {
+      NicoLiveHelper.clearPinnedNext();
+    }
+    return removed;
   },
 
   removeAllStocks: function (): void {
     this.stock = [];
     this.emit();
     void this.saveStocks();
+    if (NicoLiveHelper.pinnedNext?.source === 'stock') {
+      NicoLiveHelper.clearPinnedNext();
+    }
   },
 
   /**
@@ -410,6 +421,12 @@ export const NicoLiveStock = {
     this.stock = this.stock.filter((s) => !s.is_played);
     this.emit();
     void this.saveStocks();
+    if (
+      NicoLiveHelper.pinnedNext?.source === 'stock' &&
+      !this.stock.some((v) => v.video_id === NicoLiveHelper.pinnedNext?.video.video_id)
+    ) {
+      NicoLiveHelper.clearPinnedNext();
+    }
   },
 
   /**
@@ -489,6 +506,10 @@ export const NicoLiveStock = {
     if (!item) return;
 
     switch (key) {
+      case 'pin_next':
+        NicoLiveHelper.togglePinnedNext('stock', item);
+        break;
+
       case 'copy':
         CopyToClipboard(item.video_id);
         break;
