@@ -149,7 +149,7 @@ export const NicoLiveHistory = {
         if (!match) break;
         const mylist_id = match[1];
         const video_id = item.video_id;
-        let additional_msg = `${NicoLiveHelper.getCommunityId()} ${NicoLiveHelper.getLiveId()} ${NicoLiveHelper.getLiveTitle()} から登録`;
+        let additional_msg = `${NicoLiveHelper.getLiveId()} ${NicoLiveHelper.getLiveTitle()} から登録`;
         if (options.metaKey || options.ctrlKey) {
           additional_msg =
             window.prompt('マイリストコメントを入力してください', additional_msg) || '';

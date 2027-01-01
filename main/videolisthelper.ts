@@ -196,8 +196,8 @@ export const VideoListHelper = {
     const match = key.match(/^\d+_(.*)/);
     if (!match) return;
     const mylist_id = match[1];
-    // coxxx lvxxx xxx から登録
-    let additional_msg = `${NicoLiveHelper.getCommunityId()} ${NicoLiveHelper.getLiveId()} ${NicoLiveHelper.getLiveTitle()} から登録`;
+    // lvxxx xxx から登録
+    let additional_msg = `${NicoLiveHelper.getLiveId()} ${NicoLiveHelper.getLiveTitle()} から登録`;
     if (options.metaKey || options.ctrlKey) {
       additional_msg = window.prompt('マイリストコメントを入力してください', additional_msg) || '';
     }

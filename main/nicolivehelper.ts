@@ -1633,7 +1633,7 @@ export const NicoLiveHelper = {
         if (!match) break;
         const mylist_id = match[1];
         const video_id = this.currentVideo.video_id;
-        let additional_msg = `${this.getCommunityId()} ${this.getLiveId()} ${this.getLiveTitle()} から登録`;
+        let additional_msg = `${this.getLiveId()} ${this.getLiveTitle()} から登録`;
         if (options.metaKey || options.ctrlKey) {
           additional_msg =
             window.prompt('マイリストコメントを入力してください', additional_msg) || '';
@@ -1647,7 +1647,7 @@ export const NicoLiveHelper = {
   addCurrentVideoToDeflist: function (ev: { ctrlKey: boolean; metaKey: boolean }): void {
     if (!this.currentVideo) return;
     const video_id = this.currentVideo.video_id;
-    let additional_msg = `${this.getCommunityId()} ${this.getLiveId()} ${this.getLiveTitle()} から登録`;
+    let additional_msg = `${this.getLiveId()} ${this.getLiveTitle()} から登録`;
     if (ev.metaKey || ev.ctrlKey) {
       additional_msg = window.prompt('マイリストコメントを入力してください', additional_msg) || '';
     }
