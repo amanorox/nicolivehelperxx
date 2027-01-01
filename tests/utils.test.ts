@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('webextension-polyfill', () => ({
   default: {
     downloads: { download: vi.fn() },
-    notifications: { create: vi.fn() },
     runtime: { getURL: (p: string) => p },
   },
 }));

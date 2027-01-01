@@ -390,15 +390,3 @@ function copyToClipboardFallback(text: string): void {
   document.execCommand('Copy');
   document.body.removeChild(textarea);
 }
-
-/**
- * 通知を表示する.
- */
-export function Notification(title: string, text: string): void {
-  browser.notifications.create({
-    type: 'basic',
-    iconUrl: browser.runtime.getURL('/icons/icon-48.png'),
-    title,
-    message: text,
-  });
-}

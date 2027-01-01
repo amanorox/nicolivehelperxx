@@ -16,7 +16,6 @@ vi.mock('webextension-polyfill', () => ({
     },
     management: { getSelf: vi.fn().mockResolvedValue({ version: '0.28.1' }) },
     downloads: { download: vi.fn() },
-    notifications: { create: vi.fn() },
   },
 }));
 
