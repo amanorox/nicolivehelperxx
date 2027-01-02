@@ -120,7 +120,7 @@ export const NicoApi = {
    * 動画のサムネイル情報(XML)を取得する.
    */
   getthumbinfo: async function (video_id: string): Promise<Document | null> {
-    const url = 'http://ext.nicovideo.jp/api/getthumbinfo/' + video_id;
+    const url = 'https://ext.nicovideo.jp/api/getthumbinfo/' + video_id;
     const result = await this.callApi(url);
     if (!result.ok) return null;
     return new DOMParser().parseFromString(result.text, 'text/xml');
@@ -139,16 +139,6 @@ export const NicoApi = {
   usepoint: async function (postdata: string[]): Promise<NicoApiResult> {
     const url = this.live_base_uri + 'usepoint';
     return this.callApi(url, postdata);
-  },
-
-  /**
-   * マイリストのRSS(XML)を取得する.
-   */
-  mylistRSS: async function (mylist_id: string | number): Promise<Document | null> {
-    const url = `https://www.nicovideo.jp/mylist/${mylist_id}?rss=2.0&lang=ja-jp&special_chars_decode=1`;
-    const result = await this.callApi(url);
-    if (!result.ok) return null;
-    return new DOMParser().parseFromString(result.text, 'text/xml');
   },
 
   /**

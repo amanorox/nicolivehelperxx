@@ -196,52 +196,6 @@ export const NicoLiveStock = {
       return;
     }
 
-    const xml = await NicoApi.mylistRSS(mylist_id);
-    if (!xml) {
-      await NicoLiveStock.addStockFromMylistViaApi(mylist_id);
-      return;
-    }
-
-    const items = xml.getElementsByTagName('item');
-    const videos: string[] = [];
-    console.log('mylist rss items:' + items.length);
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      let video_id: RegExpMatchArray | null = null;
-      let description = '';
-      try {
-        const linkText = item.getElementsByTagName('link')[0]?.textContent || '';
-        video_id = linkText.match(/(sm|nm|ss)\d+|\d{10}/);
-      } catch {
-        video_id = null;
-      }
-      if (video_id) {
-        videos.push(video_id[0]);
-        try {
-          const descRaw = item.getElementsByTagName('description')[0]?.textContent || '';
-          const descBr = descRaw.replace(/[\r\n]/gm, '<br>');
-          const memoMatch = descBr.match(/<p class="nico-memo">(.*?)<\/p>/);
-          description = memoMatch ? memoMatch[1] : '';
-        } catch {
-          description = '';
-        }
-
-        const pubDateText = item.getElementsByTagName('pubDate')[0]?.textContent || '';
-        const d = new Date(pubDateText);
-
-        NicoLiveMylist.mylist_itemdata['_' + video_id[0]] = {
-          pubDate: d.getTime() / 1000,
-          description,
-        };
-      }
-    }
-    await NicoLiveStock.addStocks(videos.join(' '));
-  },
-
-  /**
-   * マイリストからストックに追加する(API使用).
-   */
-  addStockFromMylistViaApi: async function (mylist_id: string | number): Promise<void> {
     const result = await NicoApi.getMylist(mylist_id);
     if (!result.ok) return;
     const mylistobj = JSON.parse(result.text);
