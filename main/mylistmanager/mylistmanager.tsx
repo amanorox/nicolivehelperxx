@@ -198,6 +198,7 @@ const MyListManagerPage: React.FC = () => {
     void getOpenerBridge()?.NicoLiveStock.addStocks(str);
   };
 
+  /* コピー・移動・削除機能は現在動作しないため無効化
   const deleteSelected = async () => {
     if (!window.confirm('選択した動画をマイリストから削除しますか?')) return;
     const selected = getSelectedItems();
@@ -291,6 +292,7 @@ const MyListManagerPage: React.FC = () => {
       }
     }
   };
+  */
 
   const refreshCurrentMylist = () => {
     const id = selectedFolderIdRef.current;
@@ -391,8 +393,9 @@ const MyListManagerPage: React.FC = () => {
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') {
         ev.preventDefault();
         setSelectedIndices(new Set(items.map((_, i) => i)));
-      } else if (ev.key === 'Delete') {
-        void deleteSelected();
+      // 削除機能は現在動作しないため無効化
+      // } else if (ev.key === 'Delete') {
+      //   void deleteSelected();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -422,10 +425,11 @@ const MyListManagerPage: React.FC = () => {
                     setSelectedFolderId(fid);
                     void loadMyList(fid, folder.name);
                   }}
-                  onDragEnter={() => setDragOverFolderId(fid)}
-                  onDragOver={(ev) => ev.preventDefault()}
-                  onDragLeave={() => setDragOverFolderId((cur) => (cur === fid ? null : cur))}
-                  onDrop={(ev) => void handleDropToFolder(ev, fid)}
+                  // コピー・移動機能は現在動作しないため無効化
+                  // onDragEnter={() => setDragOverFolderId(fid)}
+                  // onDragOver={(ev) => ev.preventDefault()}
+                  // onDragLeave={() => setDragOverFolderId((cur) => (cur === fid ? null : cur))}
+                  // onDrop={(ev) => void handleDropToFolder(ev, fid)}
                   className={`px-2 py-1 rounded-[5px] mb-0.5 cursor-pointer truncate select-none transition-colors ${
                     isDragOver
                       ? 'outline-2 outline-dashed outline-blue-600 bg-blue-50 font-semibold'
@@ -497,8 +501,9 @@ const MyListManagerPage: React.FC = () => {
                     return (
                       <tr
                         key={`${item.itemId}-${idx}`}
-                        draggable
-                        onDragStart={handleDragStart}
+                        // コピー・移動機能は現在動作しないため無効化
+                        // draggable
+                        // onDragStart={handleDragStart}
                         onClick={(ev) => handleRowClick(ev, idx)}
                         onContextMenu={(ev) => {
                           ev.preventDefault();
@@ -525,13 +530,14 @@ const MyListManagerPage: React.FC = () => {
                                 key: 'stock',
                                 label: '選択した動画をストックに追加',
                               },
-                              { type: 'separator' },
-                              {
-                                type: 'item',
-                                key: 'delete',
-                                label: '選択した動画を削除',
-                                danger: true,
-                              },
+                              // 削除機能は現在動作しないため無効化
+                              // { type: 'separator' },
+                              // {
+                              //   type: 'item',
+                              //   key: 'delete',
+                              //   label: '選択した動画を削除',
+                              //   danger: true,
+                              // },
                               { type: 'separator' },
                               { type: 'item', key: 'save', label: 'マイリストをファイルに保存' },
                             ],
@@ -552,9 +558,10 @@ const MyListManagerPage: React.FC = () => {
                                 case 'stock':
                                   addToStock();
                                   break;
-                                case 'delete':
-                                  void deleteSelected();
-                                  break;
+                                // 削除機能は現在動作しないため無効化
+                                // case 'delete':
+                                //   void deleteSelected();
+                                //   break;
                               }
                             },
                           });
