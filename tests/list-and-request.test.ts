@@ -127,6 +127,7 @@ describe('NicoLiveStock playback', () => {
     const video = makeVideo('sm400');
     const originalStock = [video];
     NicoLiveStock.stock = originalStock;
+    const isConnected = vi.spyOn(NicoLiveHelper, 'isConnected').mockReturnValue(true);
     const playVideo = vi.spyOn(NicoLiveHelper, 'playVideo').mockRejectedValueOnce(null);
     const saveStocks = vi.spyOn(NicoLiveStock, 'saveStocks').mockResolvedValueOnce();
     const emit = vi.spyOn(NicoLiveStock, 'emit');
@@ -139,9 +140,35 @@ describe('NicoLiveStock playback', () => {
     expect(emit).toHaveBeenCalledOnce();
     expect(saveStocks).toHaveBeenCalledOnce();
 
+    isConnected.mockRestore();
     playVideo.mockRestore();
     saveStocks.mockRestore();
     emit.mockRestore();
+  });
+
+  it('does nothing when offline', async () => {
+    const reqVideo = makeVideo('sm401');
+    const stockVideo = makeVideo('sm402');
+    NicoLiveRequest.request = [reqVideo];
+    NicoLiveStock.stock = [stockVideo];
+    const isConnected = vi.spyOn(NicoLiveHelper, 'isConnected').mockReturnValue(false);
+    const playVideo = vi.spyOn(NicoLiveHelper, 'playVideo');
+    const playNextInternal = vi.spyOn(NicoLiveHelper, '_playNext');
+
+    try {
+      await expect(NicoLiveRequest.playVideo(0)).resolves.toBe(false);
+      await expect(NicoLiveStock.playVideo(0)).resolves.toBe(false);
+      await expect(NicoLiveHelper.playNext()).resolves.toBeUndefined();
+
+      expect(reqVideo.no_live_play).toBe(0);
+      expect(stockVideo.no_live_play).toBe(0);
+      expect(playVideo).not.toHaveBeenCalled();
+      expect(playNextInternal).not.toHaveBeenCalled();
+    } finally {
+      isConnected.mockRestore();
+      playVideo.mockRestore();
+      playNextInternal.mockRestore();
+    }
   });
 });
 

@@ -426,6 +426,7 @@ export const NicoLiveRequest = {
    * @returns 成功したらtrue, 失敗はfalse
    */
   playVideo: async function (index: number): Promise<boolean> {
+    if (!NicoLiveHelper.isConnected()) return false;
     const video = this.request[index];
     if (!video) return false;
     console.log(`${video.video_id} ${video.title}`);

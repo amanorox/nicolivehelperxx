@@ -433,6 +433,7 @@ export const NicoLiveStock = {
    * ストックを再生する.
    */
   playVideo: async function (index: number): Promise<boolean> {
+    if (!NicoLiveHelper.isConnected()) return false;
     const video = this.stock[index];
     if (!video) return false;
     console.log(`${video.video_id} ${video.title}`);

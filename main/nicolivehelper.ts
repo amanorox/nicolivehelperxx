@@ -909,6 +909,7 @@ export const NicoLiveHelper = {
    * 次の動画を再生する.
    */
   playNext: async function (): Promise<void> {
+    if (!this.isConnected()) return;
     if (this._lock) {
       console.log('次の動画の再生処理中です');
       this.showAlert('次の動画の再生待機中です');
