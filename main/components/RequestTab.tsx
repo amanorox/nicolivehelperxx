@@ -7,6 +7,7 @@ import { DB } from '../db/initdb';
 import { NicoLiveHelper } from '../nicolivehelper';
 import { NicoLiveRequest } from '../request';
 import { VideoListHelper } from '../videolisthelper';
+import { SetSelector } from './SetSelector';
 import type { ThumbnailPreviewState } from './ThumbnailPreview';
 import { VideoListItem } from './VideoListItem';
 
@@ -43,19 +44,14 @@ export const RequestTab: React.FC<RequestTabProps> = ({
     <div className={`tab-pane ${active ? 'active' : ''}`} id="tab-request" role="tabpanel">
       <div id="tab-request-body" className="flex flex-col h-full">
         <div className="flex items-center gap-1.5 px-2 py-0.5 bg-white border-b border-slate-200/80 shrink-0">
-          <select
+          <SetSelector
             id="sel-request-set"
-            className="field-select h-6 w-12"
             title="リクエストセット"
-            value={NicoLiveRequest.setNo}
-            onChange={(ev) => void NicoLiveRequest.changeSet(Number(ev.target.value))}
-          >
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
+            setNo={NicoLiveRequest.setNo}
+            setNames={NicoLiveRequest.setNames}
+            onSelect={(n) => void NicoLiveRequest.changeSet(n)}
+            onRename={(n, name) => void NicoLiveRequest.setSetName(n, name)}
+          />
 
           <Dropdown
             className="btn-group"

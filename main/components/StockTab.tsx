@@ -8,6 +8,7 @@ import { NicoLiveMylist } from '../mylist';
 import { NicoLiveHelper } from '../nicolivehelper';
 import { NicoLiveStock } from '../stock';
 import { VideoListHelper } from '../videolisthelper';
+import { SetSelector } from './SetSelector';
 import type { ThumbnailPreviewState } from './ThumbnailPreview';
 import { VideoListItem } from './VideoListItem';
 
@@ -57,19 +58,14 @@ export const StockTab: React.FC<StockTabProps> = ({
     <div className={`tab-pane ${active ? 'active' : ''}`} id="tab-stock" role="tabpanel">
       <div id="tab-stock-body" className="flex flex-col h-full">
         <div className="flex items-center gap-1.5 flex-wrap px-2 py-0.5 bg-white border-b border-slate-200/80 shrink-0">
-          <select
+          <SetSelector
             id="sel-stock-set"
-            className="field-select h-6 w-12"
             title="ストックセット"
-            value={NicoLiveStock.setNo}
-            onChange={(ev) => void NicoLiveStock.changeSet(Number(ev.target.value))}
-          >
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
+            setNo={NicoLiveStock.setNo}
+            setNames={NicoLiveStock.setNames}
+            onSelect={(n) => void NicoLiveStock.changeSet(n)}
+            onRename={(n, name) => void NicoLiveStock.setSetName(n, name)}
+          />
 
           <Dropdown
             className="btn-group"

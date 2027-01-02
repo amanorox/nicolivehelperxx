@@ -236,4 +236,59 @@ export const VideoListHelper = {
       // ignore
     }
   },
+
+  /**
+   * セット名マップを更新した新しいオブジェクトを返す（空文字の場合は削除）.
+   */
+  updateSetName: function (
+    names: Record<number, string>,
+    setNo: number,
+    name: string
+  ): Record<number, string> {
+    const next: Record<number, string> = { ...names };
+    const trimmed = name.trim();
+    if (trimmed) {
+      next[setNo] = trimmed;
+    } else {
+      delete next[setNo];
+    }
+    return next;
+  },
+
+  /**
+   * storage.local からセット名マップを読み込む.
+   */
+  loadSetNames: async function (storageKey: string): Promise<Record<number, string>> {
+    try {
+      const result = await browser.storage.local.get(storageKey);
+      const raw = result[storageKey];
+      const names: Record<number, string> = {};
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        for (let i = 0; i <= 9; i++) {
+          const val = (raw as Record<string, unknown>)[String(i)];
+          if (typeof val === 'string') {
+            const trimmed = val.trim();
+            if (trimmed) names[i] = trimmed;
+          }
+        }
+      }
+      return names;
+    } catch {
+      return {};
+    }
+  },
+
+  /**
+   * セット名マップを storage.local へ保存する.
+   */
+  saveSetNames: async function (
+    storageKey: string,
+    names: Record<number, string>
+  ): Promise<void> {
+    try {
+      await browser.storage.local.set({ [storageKey]: names });
+    } catch {
+      // ignore
+    }
+  },
 };

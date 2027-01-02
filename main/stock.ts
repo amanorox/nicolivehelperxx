@@ -38,6 +38,7 @@ export const NicoLiveStock = {
   _cancelRequested: false,
   _timer: undefined as ReturnType<typeof setTimeout> | undefined,
   setNo: 0,
+  setNames: {} as Record<number, string>,
   _listeners: new Set<Listener>(),
 
   subscribe: function (listener: Listener): () => void {
@@ -535,8 +536,15 @@ export const NicoLiveStock = {
     await this.loadStocks();
   },
 
+  setSetName: async function (setNo: number, name: string): Promise<void> {
+    this.setNames = VideoListHelper.updateSetName(this.setNames, setNo, name);
+    this.emit();
+    await VideoListHelper.saveSetNames('stock-set-names', this.setNames);
+  },
+
   init: async function (): Promise<void> {
     this.setNo = Number(localStorage.getItem('stock-setno') || 0);
+    this.setNames = await VideoListHelper.loadSetNames('stock-set-names');
     await this.loadStocks();
     this.emit();
   },

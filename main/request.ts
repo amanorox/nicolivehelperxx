@@ -48,6 +48,7 @@ export const NicoLiveRequest = {
   counter: {} as Record<string, number>, // リクエストカウンタ
   ngvideos: {} as Record<string, boolean>, // NG動画
   setNo: 0,
+  setNames: {} as Record<number, string>,
   _listeners: new Set<Listener>(),
 
   subscribe: function (listener: Listener): () => void {
@@ -519,8 +520,15 @@ export const NicoLiveRequest = {
     await this.loadRequests();
   },
 
+  setSetName: async function (setNo: number, name: string): Promise<void> {
+    this.setNames = VideoListHelper.updateSetName(this.setNames, setNo, name);
+    this.emit();
+    await VideoListHelper.saveSetNames('request-set-names', this.setNames);
+  },
+
   init: async function (): Promise<void> {
     this.setNo = Number(localStorage.getItem('request-setno') || 0);
+    this.setNames = await VideoListHelper.loadSetNames('request-set-names');
     await this.loadRequests();
     this.loadNGVideo();
     this.emit();
