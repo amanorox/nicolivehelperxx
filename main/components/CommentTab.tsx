@@ -3,6 +3,7 @@ import type { ContextMenuState } from '../../libs/components/ContextMenu';
 import { GetDateTimeString } from '../../libs/utils';
 import { getUserColorOption, NicoLiveComment, type DisplayedComment } from '../comment';
 import { NicoLiveHelper } from '../nicolivehelper';
+import { ListenerCommandPicker } from './ListenerCommandPicker';
 import type { ThumbnailPreviewState } from './ThumbnailPreview';
 
 interface CommentTabProps {
@@ -75,12 +76,14 @@ export const CommentTab: React.FC<CommentTabProps> = ({
   onShowThumbnail,
   onHideThumbnail,
 }) => {
-  const [command, setCommand] = useState('');
+  const [casterCommand, setCasterCommand] = useState('');
+  const [listenerCommand, setListenerCommand] = useState('');
   const [commentInput, setCommentInput] = useState('');
   const commentViewRef = useRef<HTMLDivElement>(null);
   const firstRowRef = useRef<HTMLTableRowElement>(null);
   const prevTopUidRef = useRef<number | null>(null);
 
+  const isListenerComment = NicoLiveComment.commentType === 1;
   const comments = NicoLiveComment.displayedComments;
   const topComment = comments[0];
 
@@ -102,7 +105,10 @@ export const CommentTab: React.FC<CommentTabProps> = ({
 
   const handleSend = () => {
     if (!commentInput) return;
-    NicoLiveComment.sendCommentCore(commentInput, command);
+    NicoLiveComment.sendCommentCore(
+      commentInput,
+      isListenerComment ? listenerCommand : casterCommand
+    );
     NicoLiveComment.recordAutocomplete(commentInput);
     setCommentInput('');
   };
@@ -121,16 +127,20 @@ export const CommentTab: React.FC<CommentTabProps> = ({
             <option value={1}>視聴者</option>
           </select>
           <div className="flex items-center flex-1 min-w-0">
-            <input
-              id="comment-command"
-              className="field-input h-6 rounded-r-none border-r-0 w-24 shrink-0"
-              type="text"
-              autoComplete="on"
-              list="comment-command-autocomplete"
-              placeholder="コマンド"
-              value={command}
-              onChange={(ev) => setCommand(ev.target.value)}
-            />
+            {isListenerComment ? (
+              <ListenerCommandPicker value={listenerCommand} onChange={setListenerCommand} />
+            ) : (
+              <input
+                id="comment-command"
+                className="field-input h-6 rounded-r-none border-r-0 w-24 shrink-0"
+                type="text"
+                autoComplete="on"
+                list="comment-command-autocomplete"
+                placeholder="コマンド"
+                value={casterCommand}
+                onChange={(ev) => setCasterCommand(ev.target.value)}
+              />
+            )}
             <input
               id="txt-input-comment"
               className="field-input h-6 rounded-none border-r-0 flex-1 min-w-0"
