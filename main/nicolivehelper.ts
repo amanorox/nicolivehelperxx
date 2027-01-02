@@ -445,6 +445,8 @@ export const NicoLiveHelper = {
   videoProgressPercent: 0,
   alertMessage: '',
   alertVisible: false,
+  alertActionLabel: null as string | null,
+  alertAction: null as (() => void) | null,
   needsHostPermission: false,
   communityLabel: '',
   liveTitle: '[オフライン]',
@@ -1700,18 +1702,47 @@ export const NicoLiveHelper = {
   /**
    * ウィンドウ下部にアラートメッセージを表示する.
    */
-  showAlert: function (text: string, nohide?: boolean): void {
+  showAlert: function (
+    text: string,
+    nohide?: boolean,
+    options?: {
+      actionLabel: string;
+      onAction: () => void;
+      durationMs?: number;
+    }
+  ): void {
     this.alertMessage = text;
     this.alertVisible = true;
+    this.alertActionLabel = options?.actionLabel ?? null;
+    this.alertAction = options?.onAction ?? null;
     this.emit();
 
     clearTimeout(this._alert_timer);
     if (!nohide) {
+      const duration = options?.durationMs ?? (options ? 6000 : 4000);
       this._alert_timer = setTimeout(() => {
         this.alertVisible = false;
+        this.alertActionLabel = null;
+        this.alertAction = null;
         this.emit();
-      }, 4000);
+      }, duration);
     }
+  },
+
+  runAlertAction: function (): void {
+    const action = this.alertAction;
+    this.dismissAlert();
+    if (action) {
+      action();
+    }
+  },
+
+  dismissAlert: function (): void {
+    clearTimeout(this._alert_timer);
+    this.alertVisible = false;
+    this.alertActionLabel = null;
+    this.alertAction = null;
+    this.emit();
   },
 
   updateVideoProgress: function (now: number): void {

@@ -392,7 +392,29 @@ export const NicoLiveRequest = {
     );
   },
 
+  _restoreSnapshot: function (
+    snapshot: VideoInformation[],
+    targetSetNo: number,
+    prevPinned: typeof NicoLiveHelper.pinnedNext
+  ): void {
+    const restored = [...snapshot];
+    if (this.setNo === targetSetNo) {
+      this.request = restored;
+      this.emit();
+      void this.saveRequests();
+    } else if (NicoLiveHelper.isCaster()) {
+      void VideoListHelper.saveList(targetSetNo, 'request', restored, 'request');
+    }
+    if (prevPinned?.source === 'request' && !NicoLiveHelper.pinnedNext) {
+      NicoLiveHelper.pinnedNext = prevPinned;
+      NicoLiveHelper.emit();
+    }
+  },
+
   removeRequest: function (index: number): VideoInformation | undefined {
+    const snapshot = [...this.request];
+    const targetSetNo = this.setNo;
+    const prevPinned = NicoLiveHelper.pinnedNext;
     const next = [...this.request];
     const removed = VideoListHelper.removeItem(
       next,
@@ -410,16 +432,30 @@ export const NicoLiveRequest = {
     ) {
       NicoLiveHelper.clearPinnedNext();
     }
+    if (removed) {
+      NicoLiveHelper.showAlert(`${removed.video_id} をリクエストから削除しました`, false, {
+        actionLabel: '元に戻す',
+        onAction: () => this._restoreSnapshot(snapshot, targetSetNo, prevPinned),
+      });
+    }
     return removed;
   },
 
   removeAllRequests: function (): void {
+    if (this.request.length === 0) return;
+    const snapshot = [...this.request];
+    const targetSetNo = this.setNo;
+    const prevPinned = NicoLiveHelper.pinnedNext;
     this.request = [];
     this.emit();
     void this.saveRequests();
     if (NicoLiveHelper.pinnedNext?.source === 'request') {
       NicoLiveHelper.clearPinnedNext();
     }
+    NicoLiveHelper.showAlert(`リクエストを全て削除しました（${snapshot.length}件）`, false, {
+      actionLabel: '元に戻す',
+      onAction: () => this._restoreSnapshot(snapshot, targetSetNo, prevPinned),
+    });
   },
 
   /**

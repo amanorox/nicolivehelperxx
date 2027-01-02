@@ -167,6 +167,9 @@ export const App: React.FC = () => {
       <AlertBanner
         visible={NicoLiveHelper.alertVisible}
         message={NicoLiveHelper.alertMessage}
+        actionLabel={NicoLiveHelper.alertActionLabel}
+        onAction={() => NicoLiveHelper.runAlertAction()}
+        onClose={() => NicoLiveHelper.dismissAlert()}
       />
 
       <Footer />

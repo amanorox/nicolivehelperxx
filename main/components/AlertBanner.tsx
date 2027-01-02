@@ -3,9 +3,18 @@ import React from 'react';
 interface AlertBannerProps {
   visible: boolean;
   message: string;
+  actionLabel?: string | null;
+  onAction?: () => void;
+  onClose?: () => void;
 }
 
-export const AlertBanner: React.FC<AlertBannerProps> = ({ visible, message }) => {
+export const AlertBanner: React.FC<AlertBannerProps> = ({
+  visible,
+  message,
+  actionLabel,
+  onAction,
+  onClose,
+}) => {
   if (!visible) return null;
 
   return (
@@ -29,7 +38,31 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({ visible, message }) =>
           <line x1="12" y1="9" x2="12" y2="13" />
           <line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>
-        <span id="my-alert-message">{message}</span>
+        <span id="my-alert-message" className="flex-1 min-w-0 break-words">
+          {message}
+        </span>
+        {actionLabel && onAction && (
+          <button
+            id="my-alert-action"
+            type="button"
+            className="btn btn-xs bg-white text-amber-900 border-amber-300 hover:bg-amber-100 hover:border-amber-400 shrink-0"
+            onClick={onAction}
+          >
+            {actionLabel}
+          </button>
+        )}
+        {onClose && (
+          <button
+            id="my-alert-close"
+            type="button"
+            className="inline-flex items-center justify-center w-5 h-5 rounded text-amber-700/70 hover:text-amber-900 hover:bg-amber-200/60 shrink-0 cursor-pointer"
+            title="閉じる"
+            aria-label="閉じる"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        )}
       </div>
     </div>
   );

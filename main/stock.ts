@@ -246,7 +246,7 @@ export const NicoLiveStock = {
     for (const item of this.stock) {
       str += item.video_id + ' ';
     }
-    this.removeAllStocks();
+    this.removeAllStocks(false);
     void this.addStocks(str);
   },
 
@@ -339,7 +339,29 @@ export const NicoLiveStock = {
     );
   },
 
+  _restoreSnapshot: function (
+    snapshot: VideoInformation[],
+    targetSetNo: number,
+    prevPinned: typeof NicoLiveHelper.pinnedNext
+  ): void {
+    const restored = [...snapshot];
+    if (this.setNo === targetSetNo) {
+      this.stock = restored;
+      this.emit();
+      void this.saveStocks();
+    } else if (NicoLiveHelper.isCaster()) {
+      void VideoListHelper.saveList(targetSetNo, 'stock', restored, 'stock');
+    }
+    if (prevPinned?.source === 'stock' && !NicoLiveHelper.pinnedNext) {
+      NicoLiveHelper.pinnedNext = prevPinned;
+      NicoLiveHelper.emit();
+    }
+  },
+
   removeStock: function (index: number): VideoInformation | undefined {
+    const snapshot = [...this.stock];
+    const targetSetNo = this.setNo;
+    const prevPinned = NicoLiveHelper.pinnedNext;
     const next = [...this.stock];
     const removed = VideoListHelper.removeItem(
       next,
@@ -357,15 +379,31 @@ export const NicoLiveStock = {
     ) {
       NicoLiveHelper.clearPinnedNext();
     }
+    if (removed) {
+      NicoLiveHelper.showAlert(`${removed.video_id} をストックから削除しました`, false, {
+        actionLabel: '元に戻す',
+        onAction: () => this._restoreSnapshot(snapshot, targetSetNo, prevPinned),
+      });
+    }
     return removed;
   },
 
-  removeAllStocks: function (): void {
+  removeAllStocks: function (showUndo = true): void {
+    if (this.stock.length === 0) return;
+    const snapshot = [...this.stock];
+    const targetSetNo = this.setNo;
+    const prevPinned = NicoLiveHelper.pinnedNext;
     this.stock = [];
     this.emit();
     void this.saveStocks();
     if (NicoLiveHelper.pinnedNext?.source === 'stock') {
       NicoLiveHelper.clearPinnedNext();
+    }
+    if (showUndo) {
+      NicoLiveHelper.showAlert(`ストックを全て削除しました（${snapshot.length}件）`, false, {
+        actionLabel: '元に戻す',
+        onAction: () => this._restoreSnapshot(snapshot, targetSetNo, prevPinned),
+      });
     }
   },
 
@@ -373,7 +411,14 @@ export const NicoLiveStock = {
    * 再生済み動画を削除
    */
   removePlayedStock: function (): void {
-    this.stock = this.stock.filter((s) => !s.is_played);
+    const snapshot = [...this.stock];
+    const targetSetNo = this.setNo;
+    const prevPinned = NicoLiveHelper.pinnedNext;
+    const next = this.stock.filter((s) => !s.is_played);
+    const removedCount = snapshot.length - next.length;
+    if (removedCount === 0) return;
+
+    this.stock = next;
     this.emit();
     void this.saveStocks();
     if (
@@ -382,6 +427,10 @@ export const NicoLiveStock = {
     ) {
       NicoLiveHelper.clearPinnedNext();
     }
+    NicoLiveHelper.showAlert(`再生済みストックを削除しました（${removedCount}件）`, false, {
+      actionLabel: '元に戻す',
+      onAction: () => this._restoreSnapshot(snapshot, targetSetNo, prevPinned),
+    });
   },
 
   /**
