@@ -15,7 +15,7 @@ export default mergeConfig(
           browser_specific_settings: {
             gecko: {
               id: 'nicolivehelperxx@miku39.jp',
-              strict_min_version: '115.0',
+              strict_min_version: '140.0',
               data_collection_permissions: {
                 required: ['none'],
               },
