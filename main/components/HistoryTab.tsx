@@ -21,38 +21,39 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleTextareaContextMenu = (ev: React.MouseEvent<HTMLTextAreaElement>) => {
+  const handleCopySelectedVideoIds = () => {
     const el = textareaRef.current;
     if (!el) return;
     const selected = el.value.substring(el.selectionStart, el.selectionEnd);
-    if (selected.length < 3) return;
-
-    ev.preventDefault();
-    onOpenContextMenu({
-      x: ev.clientX,
-      y: ev.clientY,
-      items: [{ type: 'item', key: 'copy_ids', label: '選択範囲の動画IDをコピー' }],
-      onSelect: (key) => {
-        if (key === 'copy_ids') {
-          NicoLiveHistory.copySelectedVideoIdsFromText(selected);
-        }
-      },
-    });
+    NicoLiveHistory.copySelectedVideoIdsFromText(selected);
   };
 
   return (
     <div className={`tab-pane ${active ? 'active' : ''}`} id="tab-history" role="tabpanel">
       <div id="tab-history-body" className="flex flex-col h-full">
         <div className="flex items-center justify-between gap-2 px-2 py-0.5 bg-white border-b border-slate-200/80 shrink-0">
-          <select
-            id="sel-history-display-type"
-            className="field-select h-6"
-            value={NicoLiveHistory.displayType}
-            onChange={(ev) => NicoLiveHistory.setDisplayType(Number(ev.target.value) as 0 | 1)}
-          >
-            <option value={0}>テキスト表示</option>
-            <option value={1}>リスト表示</option>
-          </select>
+          <div className="flex items-center gap-1.5">
+            <select
+              id="sel-history-display-type"
+              className="field-select h-6"
+              value={NicoLiveHistory.displayType}
+              onChange={(ev) => NicoLiveHistory.setDisplayType(Number(ev.target.value) as 0 | 1)}
+            >
+              <option value={0}>テキスト表示</option>
+              <option value={1}>リスト表示</option>
+            </select>
+            {NicoLiveHistory.displayType === 0 && (
+              <button
+                id="btn-copy-history-video-ids"
+                type="button"
+                className="btn btn-xs btn-secondary"
+                onMouseDown={(ev) => ev.preventDefault()}
+                onClick={handleCopySelectedVideoIds}
+              >
+                選択範囲の動画IDをコピー
+              </button>
+            )}
+          </div>
           <button
             id="btn-clear-history"
             type="button"
@@ -71,7 +72,6 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
               className="field-textarea w-full h-full font-mono text-[9pt] resize-none"
               value={NicoLiveHistory.historyText}
               onChange={(ev) => NicoLiveHistory.setHistoryText(ev.target.value)}
-              onContextMenu={handleTextareaContextMenu}
             />
           ) : (
             <table id="tbl-play-history" className="video-list w-full border-collapse">
